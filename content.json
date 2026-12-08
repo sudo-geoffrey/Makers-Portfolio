@@ -1,0 +1,127 @@
+{
+  "name": "Geoffrey Friberg",
+  "tagline": "Engineering Portfolio",
+  "intro": "I build electronics, software, and tools that help people.",
+  "resume": null,
+  "about": {
+    "photo": null,
+    "photoHint": "Optional: a photo of you at a workbench or with a project. No school logos or location details.",
+    "paragraphs": [
+      "I like projects where hardware and software meet: soldering circuits, designing enclosures in Onshape, writing firmware for microcontrollers, and building apps in SwiftUI.",
+      "I've built a Wi-Fi-controlled car in UCLA's Microcontrollers program, worked on a team drone project in my engineering club, and taught myself the calculus I needed to tune a PID-stabilized gimbal."
+    ],
+    "todo": "Add a sentence or two in your own words: what you want to work on next, or what got you into building things."
+  },
+  "featured": "emg-wearable",
+  "groups": [
+    { "title": "Hardware & Robotics", "projects": ["rc-car", "gimbal", "fire-drone"] },
+    { "title": "Software & ML", "projects": ["wildfire", "brew", "unprompted"] }
+  ],
+  "projects": [
+    {
+      "slug": "emg-wearable",
+      "title": "EMG Wearable",
+      "blurb": "A muscle-sensing wearable with an ESP32 and an enclosure I designed in Onshape.",
+      "goal": "Build a wearable that senses muscle activity and sends it to an ESP32.",
+      "built": "I built a muscle-sensing (EMG) wearable. I soldered the electronics, designed the enclosure in Onshape, and wrote the ESP32 interface in C++.",
+      "testing": null,
+      "testingHint": "How you tested the sensor and enclosure: what went wrong first, what you changed, and what the signal looked like after.",
+      "thumb": null,
+      "thumbHint": "The finished wearable, ideally on an arm.",
+      "hero": null,
+      "heroHint": "A large photo of the wearable, a short demo clip of it reading a muscle flex, or the Onshape enclosure as a 3D model (.glb).",
+      "gallery": [],
+      "galleryHints": ["Soldered board, close up", "Onshape enclosure CAD", "Plot of the EMG signal during a flex", "Wiring diagram or schematic"]
+    },
+    {
+      "slug": "rc-car",
+      "title": "RC Car",
+      "blurb": "A Wi-Fi-controlled car with an enclosure I designed.",
+      "goal": "Build a car I could drive over Wi-Fi.",
+      "built": "In UCLA's Microcontrollers program, I built a Wi-Fi-controlled RC car and designed its enclosure.",
+      "testing": null,
+      "testingHint": "What you tested (range, steering, fit of the enclosure), what failed, and what you changed.",
+      "thumb": null,
+      "thumbHint": "The finished car.",
+      "hero": null,
+      "heroHint": "A photo of the car, a short clip of it driving, or the enclosure as a 3D model (.glb).",
+      "gallery": [],
+      "galleryHints": ["Electronics before the enclosure went on", "Enclosure CAD", "The control interface"]
+    },
+    {
+      "slug": "gimbal",
+      "title": "Gimbal",
+      "blurb": "A gimbal stabilized with PID control.",
+      "goal": "Keep a gimbal level while its base moves.",
+      "built": "I used PID control to stabilize a gimbal, applying calculus I learned on my own outside class.",
+      "testing": null,
+      "testingHint": "How you tuned the P, I and D terms, and what the gimbal did before and after tuning.",
+      "thumb": null,
+      "thumbHint": "The gimbal.",
+      "hero": null,
+      "heroHint": "A short clip of the gimbal holding level while the base tilts, or a 3D model (.glb).",
+      "gallery": [],
+      "galleryHints": ["Plot of angle error over time", "Wiring or schematic", "Build photo"]
+    },
+    {
+      "slug": "fire-drone",
+      "title": "Engineering Club Fire-Response Drone",
+      "blurb": "A team drone project. I tested takeoff in ArduPilot simulation.",
+      "goal": "Help my engineering club build a drone designed for fire response.",
+      "built": "This was a team project. My work included testing takeoff in ArduPilot's simulator.",
+      "testing": "During simulated takeoffs, the quadcopter flipped. I traced the flip to a setting meant for an octocopter, which didn't match the simulated quad's frame. All of the testing described here was done in simulation.",
+      "testingHint": "Optional: what the team changed after the flip was fixed.",
+      "thumb": null,
+      "thumbHint": "The drone, or the team with it (only with everyone's permission).",
+      "hero": null,
+      "heroHint": "A photo of the drone, a screen recording of the simulated takeoff, or a 3D model (.glb).",
+      "gallery": [],
+      "galleryHints": ["Screenshot of the ArduPilot simulation", "The frame setting before and after", "Build photo"]
+    },
+    {
+      "slug": "wildfire",
+      "title": "Wildfire Size Prediction",
+      "blurb": "A machine-learning model that predicts a fire's size range.",
+      "goal": "Predict how large a wildfire is likely to get from the conditions when it starts.",
+      "built": "I trained a machine-learning model to predict fire size ranges from location, weather, and ignition data.",
+      "testing": null,
+      "testingHint": "How you split and evaluated the data, which features mattered, and what you changed between versions. Only real results.",
+      "thumb": null,
+      "thumbHint": "A plot from the project, like a confusion matrix or feature importance.",
+      "hero": null,
+      "heroHint": "Your clearest plot or results chart. Keep maps at state level or coarser.",
+      "gallery": [],
+      "galleryHints": ["Confusion matrix", "Feature importance", "A sample of the input data (no exact locations)"]
+    },
+    {
+      "slug": "brew",
+      "title": "Brew",
+      "blurb": "A SwiftUI app where teens capture a feeling, then come back and reflect on it.",
+      "goal": "Give teens a way to hold onto a feeling and reflect on it later.",
+      "built": "I built a SwiftUI app where teens capture a feeling through media, then revisit it and reflect on it in words. I submitted it to the Congressional App Challenge.",
+      "testing": null,
+      "testingHint": "Who tried it, what they said, and what you changed.",
+      "thumb": null,
+      "thumbHint": "An app screenshot with sample entries only, no real journal data.",
+      "hero": null,
+      "heroHint": "A screenshot or short screen recording using made-up entries.",
+      "gallery": [],
+      "galleryHints": ["Capturing a feeling", "Revisiting an entry", "Writing a reflection"]
+    },
+    {
+      "slug": "unprompted",
+      "title": "Unprompted",
+      "blurb": "An app that gives people a moment to think before reaching for AI.",
+      "goal": "Give people a moment to think before they reach for AI.",
+      "built": "I built an app that gives people a moment to think before they reach for AI.",
+      "testing": "I beta-tested the app.",
+      "testingHint": "What beta testers told you and what you changed because of it.",
+      "thumb": null,
+      "thumbHint": "Screenshots/Portfolio/01-title.png from the Unprompted repo would work.",
+      "hero": null,
+      "heroHint": "Screenshots/Portfolio/02-how-it-works.png, or a short screen recording.",
+      "gallery": [],
+      "galleryHints": ["Thinking Gym (04-thinking-gym.png)", "The planet (03-planet.png)", "Light and dark mode (08-light-and-dark.png)"]
+    }
+  ]
+}
