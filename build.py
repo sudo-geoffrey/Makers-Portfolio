@@ -5,8 +5,9 @@
 
 Writes two copies:
   out/editor/  every missing photo, demo or write-up shows as a dashed placeholder
-  out/public/  placeholders are left out; upload this folder to your host
+  out/public/  placeholders are left out; this is what GitHub Pages serves
 """
+import datetime
 import html
 import json
 import shutil
@@ -14,6 +15,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 MODEL_VIEWER = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"
+CHEVRON_LEFT = ('<svg class="chev" viewBox="0 0 12 20" aria-hidden="true">'
+                '<path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" '
+                'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+CHEVRON_RIGHT = ('<svg class="chev" viewBox="0 0 12 20" aria-hidden="true">'
+                 '<path d="m2 2 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" '
+                 'stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 def esc(s):
@@ -30,105 +37,126 @@ def kind_of(src):
 
 
 def media(item, prefix, eager=False):
-    """item: {"src", "alt", "poster"?}. Videos and 3D models load only on click."""
+    """item: {"src", "alt", "poster"?}. Videos and 3D models load only when clicked."""
     src = prefix + item["src"]
     alt = esc(item.get("alt", ""))
     poster = prefix + item["poster"] if item.get("poster") else ""
     k = kind_of(item["src"])
     if k == "video":
         p = f' poster="{esc(poster)}"' if poster else ""
-        return f'<video controls preload="none" playsinline{p} aria-label="{alt}"><source src="{esc(src)}"></video>'
+        return (f'<video controls preload="none" playsinline{p} aria-label="{alt}">'
+                f'<source src="{esc(src)}"></video>')
     if k == "model":
-        img = f'<img src="{esc(poster)}" alt="" loading="lazy">' if poster else ""
+        img = f'<img src="{esc(poster)}" alt="" loading="lazy" decoding="async">' if poster else ""
         return (f'<div class="model" data-src="{esc(src)}" data-alt="{alt}">{img}'
                 f'<button type="button" class="model-load">View 3D model</button></div>')
     loading = "eager" if eager else "lazy"
     return f'<img src="{esc(src)}" alt="{alt}" loading="{loading}" decoding="async">'
 
 
-def ph(text, label="Placeholder", cls=""):
+def ph(text, label, cls=""):
     return (f'<div class="ph {cls}"><span class="ph-tag">{esc(label)}</span>'
             f'<span class="ph-text">{esc(text)}</span></div>')
 
 
-def page(title, body, prefix, editor, needs_model=False, description=""):
-    banner = ('<div class="editor-banner">Editor preview. Dashed boxes are placeholders; '
-              'the public build leaves them out.</div>') if editor else ""
-    script = ""
-    if needs_model:
-        script = f"""<script>
-document.addEventListener('click', e => {{
+MODEL_SCRIPT = """<script>
+document.addEventListener('click', e => {
   const b = e.target.closest('.model-load'); if (!b) return;
-  const box = b.parentElement; b.disabled = true; b.textContent = 'Loading…';
-  const go = () => {{
+  const box = b.parentElement; b.disabled = true; b.textContent = 'Loading 3D model…';
+  const show = () => {
     const mv = document.createElement('model-viewer');
     mv.setAttribute('src', box.dataset.src); mv.setAttribute('alt', box.dataset.alt);
     mv.setAttribute('camera-controls', ''); mv.setAttribute('touch-action', 'pan-y');
     box.replaceChildren(mv);
-  }};
-  if (customElements.get('model-viewer')) return go();
-  const s = document.createElement('script'); s.type = 'module'; s.src = '{MODEL_VIEWER}';
-  s.onload = go; document.head.append(s);
-}});
+  };
+  if (customElements.get('model-viewer')) return show();
+  const s = document.createElement('script'); s.type = 'module'; s.src = '%s';
+  s.onload = show;
+  s.onerror = () => { s.remove(); b.disabled = false; b.textContent = "3D model didn't load. Try again"; };
+  document.head.append(s);
+});
+</script>""" % MODEL_VIEWER
+
+# On the homepage the bar shows the name only once the large title has scrolled away,
+# and its separator appears once content scrolls under it, as in iOS.
+BAR_SCRIPT = """<script>
+(() => {
+  const bar = document.querySelector('.bar'), title = document.querySelector('.large-title');
+  const onScroll = () => bar.classList.toggle('scrolled', scrollY > 4);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  if (!title || !('IntersectionObserver' in window)) return;
+  bar.classList.add('collapsible');
+  new IntersectionObserver(([e]) => bar.classList.toggle('show-title', !e.isIntersecting),
+    { rootMargin: '-52px 0px 0px 0px' }).observe(title);
+})();
 </script>"""
+
+
+def page(*, title, description, body, prefix, editor, resume, needs_model=False):
+    banner = ('<div class="editor-banner">Editor preview. Dashed boxes are placeholders; '
+              'the public site leaves them out.</div>') if editor else ""
+    links = [f'<a href="{prefix}index.html#projects">Projects</a>',
+             f'<a href="{prefix}index.html#about">About</a>']
+    if resume:
+        links.append(f'<a href="{prefix}{esc(resume)}">Resume</a>')
+    year = datetime.date.today().year
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="{prefix}assets/style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 {banner}
-<header class="site-header"><div class="wrap">
+<header class="bar"><div class="wrap bar-inner">
   <a class="brand" href="{prefix}index.html">Geoffrey Friberg</a>
-  <nav>NAV</nav>
-</div>HERO</header>
-<main>
+  <nav aria-label="Main">{"".join(links)}</nav>
+</div></header>
+<main id="main">
 {body}
 </main>
-<footer class="site-footer"><div class="wrap">Geoffrey Friberg</div></footer>
-{script}
+<footer class="footer"><div class="wrap">© {year} Geoffrey Friberg</div></footer>
+{MODEL_SCRIPT if needs_model else ""}
+{BAR_SCRIPT}
 </body>
 </html>
 """
 
 
-def nav(prefix, resume):
-    links = [f'<a href="{prefix}index.html#projects">Projects</a>',
-             f'<a href="{prefix}index.html#about">About</a>']
-    if resume:
-        links.append(f'<a href="{prefix}{esc(resume)}">Resume</a>')
-    return "".join(links)
+def thumb(p, editor, featured=False):
+    """Card thumbnails are photos only; a video or model belongs on the project page."""
+    if p.get("thumb") and kind_of(p["thumb"]) == "image":
+        return f'<div class="thumb">{media({"src": p["thumb"], "alt": ""}, "")}</div>'
+    if editor:
+        return f'<div class="thumb">{ph(p["thumbHint"], "Thumbnail")}</div>'
+    return '<div class="thumb thumb-empty" aria-hidden="true"></div>'
 
 
-def card(p, editor, featured=False):
-    if p.get("thumb"):
-        thumb = media({"src": p["thumb"], "alt": ""}, "")
-    elif editor:
-        thumb = ph(p["thumbHint"], "Thumbnail")
-    else:
-        thumb = '<div class="perfboard" aria-hidden="true"></div>'
-    cls = "card featured" if featured else "card"
-    tag = ""
-    body = f'<div class="card-body"><h3>{esc(p["title"])}</h3><p>{esc(p["blurb"])}</p></div>'
-    thumb = f'<div class="thumb">{thumb}</div>'
-    inner = body + thumb if featured else thumb + body
-    return f'<a class="{cls}" href="projects/{p["slug"]}.html">{inner}</a>'
+def card(p, editor):
+    return (f'<a class="card" href="projects/{p["slug"]}.html">{thumb(p, editor)}'
+            f'<h3>{esc(p["title"])}</h3><p>{esc(p["blurb"])}</p></a>')
+
+
+def feature(p, editor):
+    return (f'<a class="feature" href="projects/{p["slug"]}.html">'
+            f'<div class="feature-text"><h2>{esc(p["title"])}</h2><p>{esc(p["blurb"])}</p></div>'
+            f'{thumb(p, editor, featured=True)}</a>')
 
 
 def build_index(c, by_slug, editor):
-    feat = by_slug[c["featured"]]
     groups = "".join(
-        f'<section class="group"><h2>{esc(g["title"])}</h2><div class="grid">'
-        + "".join(card(by_slug[s], editor) for s in g["projects"])
+        f'<section class="group" aria-labelledby="g{i}"><h2 id="g{i}">{esc(g["title"])}</h2>'
+        f'<div class="grid">' + "".join(card(by_slug[s], editor) for s in g["projects"])
         + "</div></section>"
-        for g in c["groups"])
+        for i, g in enumerate(c["groups"]))
+
     a = c["about"]
     photo = ""
     if a.get("photo"):
@@ -139,26 +167,25 @@ def build_index(c, by_slug, editor):
     if editor and a.get("todo"):
         paras += ph(a["todo"], "To write")
     if editor and not c.get("resume"):
-        paras += ph("Resume link appears in the nav once you add a public-safe PDF "
+        paras += ph("A Resume link appears in the menu once you add a public-safe PDF "
                     "(no phone, address or email) and set \"resume\" in content.json.", "Resume")
-    hero = f"""
-<div class="hero wrap">
-  <h1>{esc(c["name"])}</h1>
-  <p class="tagline">{esc(c["tagline"])}</p>
-  <p class="intro">{esc(c["intro"])}</p>
-  <div class="trace" aria-hidden="true"><i class="h"></i><i class="d"></i><i class="v"></i></div>
-</div>"""
+
     body = f"""
-<section id="projects" class="wrap projects">
-  {card(feat, editor, featured=True)}
+<section class="intro wrap">
+  <h1 class="large-title">{esc(c["name"])}</h1>
+  <p class="subtitle">{esc(c["tagline"])}</p>
+  <p class="lede">{esc(c["intro"])}</p>
+</section>
+<section id="projects" class="wrap projects" aria-label="Projects">
+  {feature(by_slug[c["featured"]], editor)}
   {groups}
 </section>
-<section id="about" class="about"><div class="wrap">
-  <h2>About</h2>
+<section id="about" class="about" aria-labelledby="about-h"><div class="wrap">
+  <h2 id="about-h">About</h2>
   <div class="about-grid">{photo}<div class="about-text">{paras}</div></div>
 </div></section>"""
-    out = page(f'{c["name"]}, {c["tagline"]}', body, "", editor, description=c["intro"])
-    return out.replace("NAV", nav("", c.get("resume"))).replace("HERO", hero)
+    return page(title=f'{c["name"]}, {c["tagline"]}', description=c["intro"], body=body,
+                prefix="", editor=editor, resume=c.get("resume"))
 
 
 def build_project(c, p, nxt, editor):
@@ -167,7 +194,7 @@ def build_project(c, p, nxt, editor):
     if p.get("hero"):
         hero = f'<figure class="hero-media">{media(p["hero"], pre, eager=True)}</figure>'
     elif editor:
-        hero = f'<figure class="hero-media">{ph(p["heroHint"], "Hero image, demo or 3D model", "tall")}</figure>'
+        hero = f'<figure class="hero-media">{ph(p["heroHint"], "Main image, demo or 3D model", "tall")}</figure>'
 
     testing = ""
     if p.get("testing"):
@@ -178,28 +205,30 @@ def build_project(c, p, nxt, editor):
         testing = ph(p["testingHint"], "To write")
     testing_sec = f'<section><h2>Testing &amp; iteration</h2>{testing}</section>' if testing else ""
 
-    figs = "".join(
-        f'<figure>{media(g, pre)}<figcaption>{esc(g.get("caption", ""))}</figcaption></figure>'
-        for g in p.get("gallery", []))
+    figs = ""
+    for g in p.get("gallery", []):
+        cap = f'<figcaption>{esc(g["caption"])}</figcaption>' if g.get("caption") else ""
+        figs += f"<figure>{media(g, pre)}{cap}</figure>"
     if editor:
         figs += "".join(f"<figure>{ph(h, 'Gallery')}</figure>" for h in p.get("galleryHints", []))
     gallery = f'<section><h2>Gallery</h2><div class="gallery">{figs}</div></section>' if figs else ""
 
     body = f"""
 <article class="wrap project">
-  <a class="back" href="../index.html#projects">All projects</a>
+  <a class="back" href="../index.html#projects">{CHEVRON_LEFT}All projects</a>
   <h1>{esc(p["title"])}</h1>
   <p class="goal">{esc(p["goal"])}</p>
   {hero}
   <section><h2>What I built</h2><p>{esc(p["built"])}</p></section>
   {testing_sec}
   {gallery}
-  <a class="next" href="{nxt["slug"]}.html"><span>Next project</span>{esc(nxt["title"])}</a>
+  <a class="next" href="{nxt["slug"]}.html"><span class="next-text"><span class="next-label">Next project</span>
+    <span class="next-title">{esc(nxt["title"])}</span></span>{CHEVRON_RIGHT}</a>
 </article>"""
     srcs = [x.get("src", "") for x in [p.get("hero") or {}] + p.get("gallery", [])]
-    needs_model = any(kind_of(s) == "model" for s in srcs if s)
-    out = page(f'{p["title"]}, {c["name"]}', body, pre, editor, needs_model, p["goal"])
-    return out.replace("NAV", nav(pre, c.get("resume"))).replace("HERO", "")
+    return page(title=f'{p["title"]}, {c["name"]}', description=p["goal"], body=body, prefix=pre,
+                editor=editor, resume=c.get("resume"),
+                needs_model=any(kind_of(s) == "model" for s in srcs if s))
 
 
 def main():
