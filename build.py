@@ -153,10 +153,10 @@ def build_index(c, by_slug, editor):
   {card(feat, editor, featured=True)}
   {groups}
 </section>
-<section id="about" class="wrap about">
+<section id="about" class="about"><div class="wrap">
   <h2>About</h2>
   <div class="about-grid">{photo}<div class="about-text">{paras}</div></div>
-</section>"""
+</div></section>"""
     out = page(f'{c["name"]}, {c["tagline"]}', body, "", editor, description=c["intro"])
     return out.replace("NAV", nav("", c.get("resume"))).replace("HERO", hero)
 
