@@ -52,8 +52,8 @@ def ph(text, label="Placeholder", cls=""):
 
 
 def page(title, body, prefix, editor, needs_model=False, description=""):
-    banner = ('<div class="editor-banner">Editor preview: dashed boxes are placeholders and '
-              'are left out of the public build.</div>') if editor else ""
+    banner = ('<div class="editor-banner">Editor preview. Dashed boxes are placeholders; '
+              'the public build leaves them out.</div>') if editor else ""
     script = ""
     if needs_model:
         script = f"""<script>
@@ -78,6 +78,9 @@ document.addEventListener('click', e => {{
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <link rel="stylesheet" href="{prefix}assets/style.css">
 </head>
 <body>
@@ -85,11 +88,11 @@ document.addEventListener('click', e => {{
 <header class="site-header"><div class="wrap">
   <a class="brand" href="{prefix}index.html">Geoffrey Friberg</a>
   <nav>NAV</nav>
-</div></header>
+</div>HERO</header>
 <main>
 {body}
 </main>
-<footer class="site-footer"><div class="wrap">© Geoffrey Friberg</div></footer>
+<footer class="site-footer"><div class="wrap">Geoffrey Friberg</div></footer>
 {script}
 </body>
 </html>
@@ -110,13 +113,13 @@ def card(p, editor, featured=False):
     elif editor:
         thumb = ph(p["thumbHint"], "Thumbnail")
     else:
-        thumb = f'<div class="thumb-blank" aria-hidden="true">{esc(p["title"][0])}</div>'
+        thumb = '<div class="perfboard" aria-hidden="true"></div>'
     cls = "card featured" if featured else "card"
-    tag = '<span class="eyebrow">Featured</span>' if featured else ""
-    return (f'<a class="{cls}" href="projects/{p["slug"]}.html">'
-            f'<div class="thumb">{thumb}</div>'
-            f'<div class="card-body">{tag}<h3>{esc(p["title"])}</h3>'
-            f'<p>{esc(p["blurb"])}</p></div></a>')
+    tag = ""
+    body = f'<div class="card-body"><h3>{esc(p["title"])}</h3><p>{esc(p["blurb"])}</p></div>'
+    thumb = f'<div class="thumb">{thumb}</div>'
+    inner = body + thumb if featured else thumb + body
+    return f'<a class="{cls}" href="projects/{p["slug"]}.html">{inner}</a>'
 
 
 def build_index(c, by_slug, editor):
@@ -138,11 +141,14 @@ def build_index(c, by_slug, editor):
     if editor and not c.get("resume"):
         paras += ph("Resume link appears in the nav once you add a public-safe PDF "
                     "(no phone, address or email) and set \"resume\" in content.json.", "Resume")
-    body = f"""
-<section class="hero wrap">
-  <h1>{esc(c["name"])}<span>{esc(c["tagline"])}</span></h1>
+    hero = f"""
+<div class="hero wrap">
+  <h1>{esc(c["name"])}</h1>
+  <p class="tagline">{esc(c["tagline"])}</p>
   <p class="intro">{esc(c["intro"])}</p>
-</section>
+  <div class="trace" aria-hidden="true"><i class="h"></i><i class="d"></i><i class="v"></i></div>
+</div>"""
+    body = f"""
 <section id="projects" class="wrap projects">
   {card(feat, editor, featured=True)}
   {groups}
@@ -151,8 +157,8 @@ def build_index(c, by_slug, editor):
   <h2>About</h2>
   <div class="about-grid">{photo}<div class="about-text">{paras}</div></div>
 </section>"""
-    out = page(f'{c["name"]} · {c["tagline"]}', body, "", editor, description=c["intro"])
-    return out.replace("NAV", nav("", c.get("resume")))
+    out = page(f'{c["name"]}, {c["tagline"]}', body, "", editor, description=c["intro"])
+    return out.replace("NAV", nav("", c.get("resume"))).replace("HERO", hero)
 
 
 def build_project(c, p, nxt, editor):
@@ -181,19 +187,19 @@ def build_project(c, p, nxt, editor):
 
     body = f"""
 <article class="wrap project">
-  <a class="back" href="../index.html#projects">← All projects</a>
+  <a class="back" href="../index.html#projects">All projects</a>
   <h1>{esc(p["title"])}</h1>
   <p class="goal">{esc(p["goal"])}</p>
   {hero}
   <section><h2>What I built</h2><p>{esc(p["built"])}</p></section>
   {testing_sec}
   {gallery}
-  <a class="next" href="{nxt["slug"]}.html"><span>Next project</span>{esc(nxt["title"])} →</a>
+  <a class="next" href="{nxt["slug"]}.html"><span>Next project</span>{esc(nxt["title"])}</a>
 </article>"""
     srcs = [x.get("src", "") for x in [p.get("hero") or {}] + p.get("gallery", [])]
     needs_model = any(kind_of(s) == "model" for s in srcs if s)
-    out = page(f'{p["title"]} · {c["name"]}', body, pre, editor, needs_model, p["goal"])
-    return out.replace("NAV", nav(pre, c.get("resume")))
+    out = page(f'{p["title"]}, {c["name"]}', body, pre, editor, needs_model, p["goal"])
+    return out.replace("NAV", nav(pre, c.get("resume"))).replace("HERO", "")
 
 
 def main():
