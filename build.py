@@ -5,16 +5,36 @@
 
 Writes two copies:
   out/editor/  every missing photo, demo or write-up shows as a dashed placeholder
-  out/public/  placeholders are left out; this is what GitHub Pages serves
+  out/public/  placeholders are left out; this is what Cloudflare and GitHub Pages serve
+
+The public copy links to clean addresses (/projects/gimbal), which both hosts serve
+without a redirect. The editor copy keeps .html so it opens straight from disk.
+
+BASE_PATH (default "/") is where the site lives on its host. Only 404.html uses it,
+because that page is served at whatever address was missing.
 """
 import datetime
 import html
 import json
+import os
 import shutil
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).parent
+_base = os.environ.get("BASE_PATH", "").strip("/")
+BASE_PATH = f"/{_base}/" if _base else "/"
+CLEAN = False  # set per copy in main(): clean addresses for public, .html for editor
+
+
+def home(prefix, anchor=""):
+    """Link to the homepage from a page whose path back to the root is `prefix`."""
+    return ((prefix or "./") if CLEAN else prefix + "index.html") + anchor
+
+
+def project_link(slug, from_root=True):
+    return ("projects/" if from_root else "") + slug + ("" if CLEAN else ".html")
+
 MODEL_VIEWER = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"
 CHEVRON_LEFT = ('<svg class="chev" viewBox="0 0 12 20" aria-hidden="true">'
                 '<path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" '
@@ -103,11 +123,11 @@ BAR_SCRIPT = """<script>
 </script>"""
 
 
-def page(*, title, description, body, prefix, editor, resume, needs_model=False):
+def page(*, title, description, body, prefix, editor, resume, needs_model=False, noindex=False):
     banner = ('<div class="editor-banner">Editor preview. Dashed boxes are placeholders; '
               'the public site leaves them out.</div>') if editor else ""
-    links = [f'<a href="{prefix}index.html#projects">Projects</a>',
-             f'<a href="{prefix}index.html#about">About</a>']
+    links = [f'<a href="{home(prefix, "#projects")}">Projects</a>',
+             f'<a href="{home(prefix, "#about")}">About</a>']
     if resume:
         links.append(f'<a href="{prefix}{esc(resume)}">Resume</a>')
     year = datetime.date.today().year
@@ -118,7 +138,7 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False)
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light dark">{'<meta name="robots" content="noindex">' if noindex else ""}
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="{prefix}assets/style.css">
@@ -127,7 +147,7 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False)
 <a class="skip" href="#main">Skip to content</a>
 {banner}
 <header class="bar"><div class="wrap bar-inner">
-  <a class="brand" href="{prefix}index.html">Geoffrey Friberg</a>
+  <a class="brand" href="{home(prefix)}">Geoffrey Friberg</a>
   <nav aria-label="Main">{"".join(links)}</nav>
 </div></header>
 <main id="main">
@@ -151,12 +171,12 @@ def thumb(p, editor, featured=False):
 
 
 def card(p, editor):
-    return (f'<a class="card" href="projects/{p["slug"]}.html">{thumb(p, editor)}'
+    return (f'<a class="card" href="{project_link(p["slug"])}">{thumb(p, editor)}'
             f'<h3>{esc(p["title"])}</h3><p>{esc(p["blurb"])}</p></a>')
 
 
 def feature(p, editor):
-    return (f'<a class="feature" href="projects/{p["slug"]}.html">'
+    return (f'<a class="feature" href="{project_link(p["slug"])}">'
             f'<div class="feature-text"><h2>{esc(p["title"])}</h2><p>{esc(p["blurb"])}</p></div>'
             f'{thumb(p, editor, featured=True)}</a>')
 
@@ -226,14 +246,14 @@ def build_project(c, p, nxt, editor):
 
     body = f"""
 <article class="wrap project">
-  <a class="back" href="../index.html#projects">{CHEVRON_LEFT}All projects</a>
+  <a class="back" href="{home(pre, "#projects")}">{CHEVRON_LEFT}All projects</a>
   <h1>{esc(p["title"])}</h1>
   <p class="goal">{esc(p["goal"])}</p>
   {hero}
   <section><h2>What I built</h2><p>{esc(p["built"])}</p></section>
   {testing_sec}
   {gallery}
-  <a class="next" href="{nxt["slug"]}.html"><span class="next-text"><span class="next-label">Next project</span>
+  <a class="next" href="{project_link(nxt["slug"], from_root=False)}"><span class="next-text"><span class="next-label">Next project</span>
     <span class="next-title">{esc(nxt["title"])}</span></span>{CHEVRON_RIGHT}</a>
 </article>"""
     srcs = [x.get("src", "") for x in [p.get("hero") or {}] + (p.get("gallery") or [])]
@@ -242,13 +262,27 @@ def build_project(c, p, nxt, editor):
                 needs_model=any(kind_of(s) == "model" for s in srcs if s))
 
 
+def build_404(c):
+    body = f"""
+<article class="wrap project missing">
+  <h1>Page not found</h1>
+  <p class="goal">This address doesn't match a page on the site. It may have been mistyped or moved.</p>
+  <a class="next" href="{home(BASE_PATH, "#projects")}"><span class="next-text"><span class="next-label">Go to</span>
+    <span class="next-title">All projects</span></span>{CHEVRON_RIGHT}</a>
+</article>"""
+    return page(title=f'Page not found, {c["name"]}', description="", body=body, prefix=BASE_PATH,
+                editor=False, resume=c.get("resume"), noindex=True)
+
+
 def main():
+    global CLEAN
     c = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
     by_slug = {p["slug"]: p for p in c["projects"]}
     # Each project once, featured first, so "Next project" visits every page.
     order = list(dict.fromkeys([c["featured"]] + [s for g in c["groups"] for s in g["projects"]]))
     for mode in ("editor", "public"):
         editor = mode == "editor"
+        CLEAN = not editor
         out = ROOT / "out" / mode
         shutil.rmtree(out, ignore_errors=True)
         shutil.copytree(ROOT / "assets", out / "assets")
@@ -257,6 +291,8 @@ def main():
         for i, slug in enumerate(order):
             nxt = by_slug[order[(i + 1) % len(order)]]
             (out / "projects" / f"{slug}.html").write_text(build_project(c, by_slug[slug], nxt, editor), encoding="utf-8")
+        if not editor:
+            (out / "404.html").write_text(build_404(c), encoding="utf-8")
         if c.get("resume"):
             (out / c["resume"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / c["resume"], out / c["resume"])

@@ -198,3 +198,7 @@ p { text-wrap: pretty; }
   .card .ph-text { display: none; }
   .card .ph { padding: 8px; }
 }
+
+/* 404 */
+.missing { padding-top: clamp(40px, 8vw, 88px); }
+.missing .next { margin-top: 40px; max-width: 420px; }

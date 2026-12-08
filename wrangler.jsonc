@@ -1,0 +1,14 @@
+// Cloudflare Workers config. The site is static, so there is no Worker script:
+// Cloudflare serves the files that build.py writes to out/public.
+// Build command: python3 build.py   Deploy command: npx wrangler deploy
+{
+  "name": "makers-portfolio",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./out/public",
+    // Unknown addresses get out/public/404.html with a 404 status.
+    "not_found_handling": "404-page",
+    // /projects/gimbal serves projects/gimbal.html; the site links there directly.
+    "html_handling": "auto-trailing-slash"
+  }
+}

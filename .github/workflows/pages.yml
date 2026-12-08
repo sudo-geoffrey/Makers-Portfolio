@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 build.py
+        env:
+          # GitHub Pages serves this repo under /Makers-Portfolio/; only 404.html needs it.
+          BASE_PATH: /Makers-Portfolio/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out/public
