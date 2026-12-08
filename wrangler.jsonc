@@ -1,9 +1,11 @@
 // Cloudflare Workers config. The site is static, so there is no Worker script:
 // Cloudflare serves the files that build.py writes to out/public.
-// Build command: python3 build.py   Deploy command: npx wrangler deploy
+// `npx wrangler deploy` builds the site first (see "build"), so no build command is needed in the dashboard.
 {
   "name": "makers-portfolio",
   "compatibility_date": "2026-12-08",
+  // Wrangler runs this before every deploy and dev session, so out/public always exists.
+  "build": { "command": "python3 build.py" },
   "assets": {
     "directory": "./out/public",
     // Unknown addresses get out/public/404.html with a 404 status.

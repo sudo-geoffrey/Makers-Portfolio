@@ -19,13 +19,13 @@ To add a resume, put a public-safe PDF (no phone, address or email) in the repo 
 One-time setup in the Cloudflare dashboard:
 
 1. Go to **Workers & Pages → Create → Import a repository** and pick `Makers-Portfolio`.
-2. Set **Build command** to `python3 build.py`. Leave **Deploy command** as `npx wrangler deploy` and **Root directory** empty.
+2. Leave **Deploy command** as `npx wrangler deploy` and **Root directory** empty. The build command can stay empty too: `wrangler.jsonc` tells Wrangler to run `python3 build.py` before every deploy.
 3. Deploy. Every push to `main` deploys again.
 4. To use your domain: open the Worker → **Settings → Domains & Routes → Add → Custom domain**, and enter it (for example `geoffrey.dev` or `portfolio.geoffrey.dev`). Cloudflare creates the DNS record and certificate.
 
 The Worker's name in the dashboard must match `"name"` in `wrangler.jsonc` (`makers-portfolio`).
 
-Preview locally with Cloudflare's server: `python3 build.py && npx wrangler dev`, then open http://localhost:8787.
+Preview locally with Cloudflare's server: `npx wrangler dev` (it builds first), then open http://localhost:8787.
 
 ## Publishing on GitHub Pages
 
