@@ -12,6 +12,7 @@ import html
 import json
 import shutil
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).parent
 MODEL_VIEWER = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"
@@ -28,7 +29,7 @@ def esc(s):
 
 
 def kind_of(src):
-    ext = Path(src).suffix.lower()
+    ext = Path(urlparse(src).path).suffix.lower()
     if ext in (".glb", ".gltf"):
         return "model"
     if ext in (".mp4", ".webm", ".mov"):
@@ -36,11 +37,16 @@ def kind_of(src):
     return "image"
 
 
+def local(path, prefix):
+    """Site-relative paths get the page's prefix; full URLs and root paths are left alone."""
+    return path if urlparse(path).scheme or path.startswith("/") else prefix + path
+
+
 def media(item, prefix, eager=False):
     """item: {"src", "alt", "poster"?}. Videos and 3D models load only when clicked."""
-    src = prefix + item["src"]
+    src = local(item["src"], prefix)
     alt = esc(item.get("alt", ""))
-    poster = prefix + item["poster"] if item.get("poster") else ""
+    poster = local(item["poster"], prefix) if item.get("poster") else ""
     k = kind_of(item["src"])
     if k == "video":
         p = f' poster="{esc(poster)}"' if poster else ""
@@ -55,6 +61,8 @@ def media(item, prefix, eager=False):
 
 
 def ph(text, label, cls=""):
+    if not text:
+        return ""
     return (f'<div class="ph {cls}"><span class="ph-tag">{esc(label)}</span>'
             f'<span class="ph-text">{esc(text)}</span></div>')
 
@@ -70,7 +78,10 @@ document.addEventListener('click', e => {
     box.replaceChildren(mv);
   };
   if (customElements.get('model-viewer')) return show();
-  const s = document.createElement('script'); s.type = 'module'; s.src = '%s';
+  // A failed module URL stays failed for the page's life, so each retry uses a fresh URL.
+  const tries = Number(b.dataset.tries || 0); b.dataset.tries = tries + 1;
+  const s = document.createElement('script'); s.type = 'module';
+  s.src = '%s' + (tries ? '?retry=' + Date.now() : '');
   s.onload = show;
   s.onerror = () => { s.remove(); b.disabled = false; b.textContent = "3D model didn't load. Try again"; };
   document.head.append(s);
@@ -86,7 +97,7 @@ BAR_SCRIPT = """<script>
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   if (!title || !('IntersectionObserver' in window)) return;
   bar.classList.add('collapsible');
-  new IntersectionObserver(([e]) => bar.classList.toggle('show-title', !e.isIntersecting),
+  new IntersectionObserver(entries => bar.classList.toggle('show-title', !entries[entries.length - 1].isIntersecting),
     { rootMargin: '-52px 0px 0px 0px' }).observe(title);
 })();
 </script>"""
@@ -133,8 +144,8 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False)
 def thumb(p, editor, featured=False):
     """Card thumbnails are photos only; a video or model belongs on the project page."""
     if p.get("thumb") and kind_of(p["thumb"]) == "image":
-        return f'<div class="thumb">{media({"src": p["thumb"], "alt": ""}, "")}</div>'
-    if editor:
+        return f'<div class="thumb">{media({"src": p["thumb"], "alt": ""}, "", eager=featured)}</div>'
+    if editor and p.get("thumbHint"):
         return f'<div class="thumb">{ph(p["thumbHint"], "Thumbnail")}</div>'
     return '<div class="thumb thumb-empty" aria-hidden="true"></div>'
 
@@ -159,11 +170,11 @@ def build_index(c, by_slug, editor):
 
     a = c["about"]
     photo = ""
-    if a.get("photo"):
+    if a.get("photo") and kind_of(a["photo"]) == "image":
         photo = f'<div class="about-photo">{media({"src": a["photo"], "alt": c["name"]}, "")}</div>'
-    elif editor:
+    elif editor and a.get("photoHint"):
         photo = f'<div class="about-photo">{ph(a["photoHint"], "Photo")}</div>'
-    paras = "".join(f"<p>{esc(t)}</p>" for t in a["paragraphs"])
+    paras = "".join(f"<p>{esc(t)}</p>" for t in a.get("paragraphs") or [])
     if editor and a.get("todo"):
         paras += ph(a["todo"], "To write")
     if editor and not c.get("resume"):
@@ -193,7 +204,7 @@ def build_project(c, p, nxt, editor):
     hero = ""
     if p.get("hero"):
         hero = f'<figure class="hero-media">{media(p["hero"], pre, eager=True)}</figure>'
-    elif editor:
+    elif editor and p.get("heroHint"):
         hero = f'<figure class="hero-media">{ph(p["heroHint"], "Main image, demo or 3D model", "tall")}</figure>'
 
     testing = ""
@@ -202,15 +213,15 @@ def build_project(c, p, nxt, editor):
         if editor and p.get("testingHint"):
             testing += ph(p["testingHint"], "To add")
     elif editor:
-        testing = ph(p["testingHint"], "To write")
+        testing = ph(p.get("testingHint"), "To write")
     testing_sec = f'<section><h2>Testing &amp; iteration</h2>{testing}</section>' if testing else ""
 
     figs = ""
-    for g in p.get("gallery", []):
+    for g in p.get("gallery") or []:
         cap = f'<figcaption>{esc(g["caption"])}</figcaption>' if g.get("caption") else ""
         figs += f"<figure>{media(g, pre)}{cap}</figure>"
     if editor:
-        figs += "".join(f"<figure>{ph(h, 'Gallery')}</figure>" for h in p.get("galleryHints", []))
+        figs += "".join(f"<figure>{ph(h, 'Gallery')}</figure>" for h in p.get("galleryHints") or [])
     gallery = f'<section><h2>Gallery</h2><div class="gallery">{figs}</div></section>' if figs else ""
 
     body = f"""
@@ -225,27 +236,29 @@ def build_project(c, p, nxt, editor):
   <a class="next" href="{nxt["slug"]}.html"><span class="next-text"><span class="next-label">Next project</span>
     <span class="next-title">{esc(nxt["title"])}</span></span>{CHEVRON_RIGHT}</a>
 </article>"""
-    srcs = [x.get("src", "") for x in [p.get("hero") or {}] + p.get("gallery", [])]
+    srcs = [x.get("src", "") for x in [p.get("hero") or {}] + (p.get("gallery") or [])]
     return page(title=f'{p["title"]}, {c["name"]}', description=p["goal"], body=body, prefix=pre,
                 editor=editor, resume=c.get("resume"),
                 needs_model=any(kind_of(s) == "model" for s in srcs if s))
 
 
 def main():
-    c = json.loads((ROOT / "content.json").read_text())
+    c = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
     by_slug = {p["slug"]: p for p in c["projects"]}
-    order = [c["featured"]] + [s for g in c["groups"] for s in g["projects"]]
+    # Each project once, featured first, so "Next project" visits every page.
+    order = list(dict.fromkeys([c["featured"]] + [s for g in c["groups"] for s in g["projects"]]))
     for mode in ("editor", "public"):
         editor = mode == "editor"
         out = ROOT / "out" / mode
         shutil.rmtree(out, ignore_errors=True)
         shutil.copytree(ROOT / "assets", out / "assets")
         (out / "projects").mkdir()
-        (out / "index.html").write_text(build_index(c, by_slug, editor))
+        (out / "index.html").write_text(build_index(c, by_slug, editor), encoding="utf-8")
         for i, slug in enumerate(order):
             nxt = by_slug[order[(i + 1) % len(order)]]
-            (out / "projects" / f"{slug}.html").write_text(build_project(c, by_slug[slug], nxt, editor))
+            (out / "projects" / f"{slug}.html").write_text(build_project(c, by_slug[slug], nxt, editor), encoding="utf-8")
         if c.get("resume"):
+            (out / c["resume"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / c["resume"], out / c["resume"])
     print("Built out/editor and out/public")
 
