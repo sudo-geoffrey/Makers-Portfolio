@@ -13,6 +13,7 @@
   --tint-text-pressed: #4644b8;
   --on-tint: #ffffff;
   --bar: rgba(255, 255, 255, 0.78);
+  --cell: #ffffff;
   --ph: #8a6d1f;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-display: -apple-system-headline, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
@@ -31,6 +32,7 @@
     --tint-text: #7d7aff;
     --tint-text-pressed: #9d9bff;
     --bar: rgba(0, 0, 0, 0.72);
+    --cell: #2c2c2e;
     --ph: #e0b84f;
   }
 }
@@ -202,3 +204,14 @@ p { text-wrap: pretty; }
 /* 404 */
 .missing { padding-top: clamp(40px, 8vw, 88px); }
 .missing .next { margin-top: 40px; max-width: 420px; }
+
+/* Links in About: an inset grouped list */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.links { list-style: none; margin: 28px 0 0; padding: 0; max-width: 400px; border-radius: 12px; overflow: hidden; background: var(--cell); }
+.links li + li a::before { content: ""; position: absolute; top: 0; right: 0; left: 52px; height: 0.5px; background: var(--separator); }
+.links a { position: relative; display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 16px; color: var(--label); font-size: 1.0625rem; }
+.links a:hover { background: var(--fill); }
+.links a:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.links .icon { width: 22px; height: 22px; flex: none; color: var(--label); }
+.links-label { flex: 1; }
+.links .out { width: 11px; height: 11px; flex: none; color: var(--label-2); }

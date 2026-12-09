@@ -25,6 +25,12 @@ ROOT = Path(__file__).parent
 _base = os.environ.get("BASE_PATH", "").strip("/")
 BASE_PATH = f"/{_base}/" if _base else "/"
 CLEAN = False  # set per copy in main(): clean addresses for public, .html for editor
+SITE_URL = ""  # from content.json "siteUrl"; canonical URLs, sitemap and social cards use it
+
+
+def absolute(path):
+    """Full public address for a site path like "" or "projects/gimbal"."""
+    return f"{SITE_URL}/{path}" if path else f"{SITE_URL}/"
 
 
 def home(prefix, anchor=""):
@@ -42,6 +48,30 @@ CHEVRON_LEFT = ('<svg class="chev" viewBox="0 0 12 20" aria-hidden="true">'
 CHEVRON_RIGHT = ('<svg class="chev" viewBox="0 0 12 20" aria-hidden="true">'
                  '<path d="m2 2 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" '
                  'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+NEW_TAB = '<span class="visually-hidden"> (opens in a new tab)</span>'
+ARROW_OUT = ('<svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5 2.5 9.5" '
+             'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+# Simple one-colour marks, drawn for this site, sized like SF Symbols at body size.
+ICONS = {
+    "YouTube": '<path fill-rule="evenodd" d="M7 5h10a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5Zm3 4v6l5-3-5-3Z"/>',
+    "LinkedIn": ('<path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z'
+                 'M9.3 7.4a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0ZM6.8 10h2.4v7H6.8ZM11 10h2.2v1.1c.5-.8 1.4-1.3 2.6-1.3 '
+                 '2 0 3.2 1.3 3.2 3.7V17h-2.3v-3.2c0-1.2-.5-1.9-1.5-1.9s-1.8.7-1.8 2V17H11Z"/>'),
+    "Instagram": ('<rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/>'
+                  '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>'
+                  '<circle cx="17.2" cy="6.8" r="1.25"/>'),
+    "Resume": ('<path d="M7 2.75h6.6L18.25 7.4V20a1.25 1.25 0 0 1-1.25 1.25H7A1.25 1.25 0 0 1 5.75 20V4A1.25 1.25 0 0 1 7 2.75Z" '
+               'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+               '<path d="M13.5 3v4.5H18M8.75 12h6.5M8.75 15.5h6.5" fill="none" stroke="currentColor" stroke-width="1.8" '
+               'stroke-linecap="round" stroke-linejoin="round"/>'),
+}
+
+
+def icon(name):
+    body = ICONS.get(name, "")
+    return f'<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{body}</svg>' if body else ""
 
 
 def esc(s):
@@ -123,13 +153,24 @@ BAR_SCRIPT = """<script>
 </script>"""
 
 
-def page(*, title, description, body, prefix, editor, resume, needs_model=False, noindex=False):
+def page(*, title, description, body, prefix, editor, resume, needs_model=False, noindex=False,
+         path=None, og_type="website", head_extra=""):
     banner = ('<div class="editor-banner">Editor preview. Dashed boxes are placeholders; '
               'the public site leaves them out.</div>') if editor else ""
     links = [f'<a href="{home(prefix, "#projects")}">Projects</a>',
              f'<a href="{home(prefix, "#about")}">About</a>']
     if resume:
-        links.append(f'<a href="{prefix}{esc(resume)}">Resume</a>')
+        links.append(f'<a href="{prefix}{esc(resume)}" target="_blank" rel="noopener">Resume{NEW_TAB}</a>')
+    seo = ""
+    if SITE_URL and CLEAN and path is not None:  # public pages only; the editor copy stays local
+        url = absolute(path)
+        seo = (f'\n<link rel="canonical" href="{esc(url)}">'
+               f'\n<meta property="og:type" content="{og_type}">'
+               f'\n<meta property="og:site_name" content="Geoffrey Friberg">'
+               f'\n<meta property="og:title" content="{esc(title)}">'
+               f'\n<meta property="og:description" content="{esc(description)}">'
+               f'\n<meta property="og:url" content="{esc(url)}">'
+               f'\n<meta name="twitter:card" content="summary">')
     year = datetime.date.today().year
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -141,7 +182,7 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
 <meta name="color-scheme" content="light dark">{'<meta name="robots" content="noindex">' if noindex else ""}
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="{prefix}assets/style.css">
+<link rel="stylesheet" href="{prefix}assets/style.css">{seo}{head_extra}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -197,9 +238,19 @@ def build_index(c, by_slug, editor):
     paras = "".join(f"<p>{esc(t)}</p>" for t in a.get("paragraphs") or [])
     if editor and a.get("todo"):
         paras += ph(a["todo"], "To write")
+    rows = []
+    if c.get("resume"):
+        rows.append(("Resume", esc(c["resume"])))
+    rows += [(l["label"], esc(l["url"])) for l in c.get("links") or []]
+    if rows:
+        paras += '<ul class="links" role="list">' + "".join(
+            f'<li><a href="{href}" target="_blank" rel="noopener">{icon(label)}'
+            f'<span class="links-label">{esc(label)}</span>{NEW_TAB}{ARROW_OUT}</a></li>'
+            for label, href in rows) + "</ul>"
     if editor and not c.get("resume"):
-        paras += ph("A Resume link appears in the menu once you add a public-safe PDF "
-                    "(no phone, address or email) and set \"resume\" in content.json.", "Resume")
+        paras += ph("A Resume row appears here and in the menu once you add a public-safe PDF "
+                    "(no home address, phone or email) and set \"resume\" in content.json. "
+                    "It opens in a new tab.", "Resume")
 
     body = f"""
 <section class="intro wrap">
@@ -215,8 +266,15 @@ def build_index(c, by_slug, editor):
   <h2 id="about-h">About</h2>
   <div class="about-grid">{photo}<div class="about-text">{paras}</div></div>
 </div></section>"""
+    ld = ""
+    if SITE_URL and not editor:
+        person = {"@context": "https://schema.org", "@type": "Person", "name": c["name"],
+                  "url": absolute(""), "description": c["intro"],
+                  "sameAs": [l["url"] for l in c.get("links") or []]}
+        ld = ('\n<script type="application/ld+json">'
+              + json.dumps(person, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     return page(title=f'{c["name"]}, {c["tagline"]}', description=c["intro"], body=body,
-                prefix="", editor=editor, resume=c.get("resume"))
+                prefix="", editor=editor, resume=c.get("resume"), path="", head_extra=ld)
 
 
 def build_project(c, p, nxt, editor):
@@ -258,7 +316,7 @@ def build_project(c, p, nxt, editor):
 </article>"""
     srcs = [x.get("src", "") for x in [p.get("hero") or {}] + (p.get("gallery") or [])]
     return page(title=f'{p["title"]}, {c["name"]}', description=p["goal"], body=body, prefix=pre,
-                editor=editor, resume=c.get("resume"),
+                editor=editor, resume=c.get("resume"), path=project_link(p["slug"]), og_type="article",
                 needs_model=any(kind_of(s) == "model" for s in srcs if s))
 
 
@@ -274,9 +332,17 @@ def build_404(c):
                 editor=False, resume=c.get("resume"), noindex=True)
 
 
+def sitemap(order):
+    urls = [absolute("")] + [absolute(project_link(s)) for s in order]
+    items = "".join(f"  <url><loc>{esc(u)}</loc></url>\n" for u in urls)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
+
+
 def main():
-    global CLEAN
+    global CLEAN, SITE_URL
     c = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
+    SITE_URL = (c.get("siteUrl") or "").rstrip("/")
     by_slug = {p["slug"]: p for p in c["projects"]}
     # Each project once, featured first, so "Next project" visits every page.
     order = list(dict.fromkeys([c["featured"]] + [s for g in c["groups"] for s in g["projects"]]))
@@ -293,6 +359,11 @@ def main():
             (out / "projects" / f"{slug}.html").write_text(build_project(c, by_slug[slug], nxt, editor), encoding="utf-8")
         if not editor:
             (out / "404.html").write_text(build_404(c), encoding="utf-8")
+            robots = "User-agent: *\nAllow: /\n"
+            if SITE_URL:
+                (out / "sitemap.xml").write_text(sitemap(order), encoding="utf-8")
+                robots += f"\nSitemap: {SITE_URL}/sitemap.xml\n"
+            (out / "robots.txt").write_text(robots, encoding="utf-8")
         if c.get("resume"):
             (out / c["resume"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / c["resume"], out / c["resume"])

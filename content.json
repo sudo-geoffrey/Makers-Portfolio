@@ -1,8 +1,23 @@
 {
   "name": "Geoffrey Friberg",
   "tagline": "Engineering Portfolio",
+  "siteUrl": "https://geoffreyfriberg.com",
   "intro": "I build electronics, software, and tools that help people.",
   "resume": null,
+  "links": [
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@geoffreyfriberg1838/featured"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/geoffrey-friberg-7ba784361"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/geoffreyfri/"
+    }
+  ],
   "about": {
     "photo": null,
     "photoHint": "Optional: a photo of you at a workbench or with a project. No school logos or location details.",
@@ -14,8 +29,22 @@
   },
   "featured": "emg-wearable",
   "groups": [
-    { "title": "Hardware & Robotics", "projects": ["rc-car", "gimbal", "fire-drone"] },
-    { "title": "Software & ML", "projects": ["wildfire", "brew", "unprompted"] }
+    {
+      "title": "Hardware & Robotics",
+      "projects": [
+        "rc-car",
+        "gimbal",
+        "fire-drone"
+      ]
+    },
+    {
+      "title": "Software & ML",
+      "projects": [
+        "wildfire",
+        "brew",
+        "unprompted"
+      ]
+    }
   ],
   "projects": [
     {
@@ -31,7 +60,12 @@
       "hero": null,
       "heroHint": "A large photo of the wearable, a short demo clip of it reading a muscle flex, or the Onshape enclosure as a 3D model (.glb).",
       "gallery": [],
-      "galleryHints": ["Soldered board, close up", "Onshape enclosure CAD", "Plot of the EMG signal during a flex", "Wiring diagram or schematic"]
+      "galleryHints": [
+        "Soldered board, close up",
+        "Onshape enclosure CAD",
+        "Plot of the EMG signal during a flex",
+        "Wiring diagram or schematic"
+      ]
     },
     {
       "slug": "rc-car",
@@ -46,7 +80,11 @@
       "hero": null,
       "heroHint": "A photo of the car, a short clip of it driving, or the enclosure as a 3D model (.glb).",
       "gallery": [],
-      "galleryHints": ["Electronics before the enclosure went on", "Enclosure CAD", "The control interface"]
+      "galleryHints": [
+        "Electronics before the enclosure went on",
+        "Enclosure CAD",
+        "The control interface"
+      ]
     },
     {
       "slug": "gimbal",
@@ -61,7 +99,11 @@
       "hero": null,
       "heroHint": "A short clip of the gimbal holding level while the base tilts, or a 3D model (.glb).",
       "gallery": [],
-      "galleryHints": ["Plot of angle error over time", "Wiring or schematic", "Build photo"]
+      "galleryHints": [
+        "Plot of angle error over time",
+        "Wiring or schematic",
+        "Build photo"
+      ]
     },
     {
       "slug": "fire-drone",
@@ -76,7 +118,11 @@
       "hero": null,
       "heroHint": "A photo of the drone, a screen recording of the simulated takeoff, or a 3D model (.glb).",
       "gallery": [],
-      "galleryHints": ["Screenshot of the ArduPilot simulation", "The frame setting before and after", "Build photo"]
+      "galleryHints": [
+        "Screenshot of the ArduPilot simulation",
+        "The frame setting before and after",
+        "Build photo"
+      ]
     },
     {
       "slug": "wildfire",
@@ -91,7 +137,11 @@
       "hero": null,
       "heroHint": "Your clearest plot or results chart. Keep maps at state level or coarser.",
       "gallery": [],
-      "galleryHints": ["Confusion matrix", "Feature importance", "A sample of the input data (no exact locations)"]
+      "galleryHints": [
+        "Confusion matrix",
+        "Feature importance",
+        "A sample of the input data (no exact locations)"
+      ]
     },
     {
       "slug": "brew",
@@ -106,7 +156,11 @@
       "hero": null,
       "heroHint": "A screenshot or short screen recording using made-up entries.",
       "gallery": [],
-      "galleryHints": ["Capturing a feeling", "Revisiting an entry", "Writing a reflection"]
+      "galleryHints": [
+        "Capturing a feeling",
+        "Revisiting an entry",
+        "Writing a reflection"
+      ]
     },
     {
       "slug": "unprompted",
@@ -121,7 +175,11 @@
       "hero": null,
       "heroHint": "Screenshots/Portfolio/02-how-it-works.png, or a short screen recording.",
       "gallery": [],
-      "galleryHints": ["Thinking Gym (04-thinking-gym.png)", "The planet (03-planet.png)", "Light and dark mode (08-light-and-dark.png)"]
+      "galleryHints": [
+        "Thinking Gym (04-thinking-gym.png)",
+        "The planet (03-planet.png)",
+        "Light and dark mode (08-light-and-dark.png)"
+      ]
     }
   ]
 }
