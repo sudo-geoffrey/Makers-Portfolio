@@ -170,6 +170,7 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
 <link rel="stylesheet" href="{prefix}assets/style.css">{seo}{head_extra}
 </head>
 <body>
+<div class="scenery" aria-hidden="true"><div class="sky"></div><div class="far"></div><div class="peaks"></div><div class="near"></div></div>
 <a class="skip" href="#main">Skip to content</a>
 {banner}
 <header class="bar"><div class="wrap bar-inner">

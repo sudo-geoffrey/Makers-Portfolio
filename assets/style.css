@@ -22,7 +22,9 @@
   --on-feature: #06323b;
   --on-feature-2: #1b4c56;
   --bar: rgba(185, 226, 249, 0.8);
-  --mountains: url(mountains-light.svg);
+  --far: url(mountains-light-far.svg);
+  --peaks: url(mountains-light-peaks.svg);
+  --near: url(mountains-light-near.svg);
   --ridge: url(ridge-light.svg);
   --sky: url(sky-light.svg);
   --stars: url(stars-light.svg);
@@ -51,7 +53,9 @@
     --on-feature: #ffffff;
     --on-feature-2: #d5f1f5;
     --bar: rgba(10, 51, 64, 0.8);
-    --mountains: url(mountains-dark.svg);
+  --far: url(mountains-dark-far.svg);
+    --peaks: url(mountains-dark-peaks.svg);
+    --near: url(mountains-dark-near.svg);
     --ridge: url(ridge-dark.svg);
     --sky: url(sky-dark.svg);
     --stars: url(stars-dark.svg);
@@ -71,16 +75,27 @@ body {
 }
 main { flex: 1; }
 
-/* Scenery: mountains behind the top of every page, stars in the sky, and a second ridge under
-   the last section. All of it sits behind the content (z-index -1) and ignores clicks. */
-body { position: relative; }
-body::before, body::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 760px; pointer-events: none; }
-body::before {
-  background: var(--mountains) 50% 100% / cover no-repeat;
+/* Scenery: stars and mountain layers behind the top of every page, and a ridge under the last
+   section. It sits behind the content and ignores clicks. Scrolling moves each layer at its own
+   speed (parallax): the stars barely move and the nearest ridge moves the most, so the range
+   sinks behind the page. --depth is how much of the scroll a layer follows downward. */
+.scenery {
+  position: absolute; z-index: -1; inset: 0 0 auto; height: 760px; overflow: hidden; pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
 }
-body::after { z-index: -2; height: 420px; background: var(--sky) center top / 900px; animation: twinkle 5s ease-in-out infinite alternate; }
-@keyframes twinkle { from { opacity: 1; } to { opacity: .45; } }
+.scenery > div { position: absolute; inset: 0; background: 50% 100% / cover no-repeat; will-change: transform; }
+.scenery .sky { bottom: auto; height: 420px; background: var(--sky) center top / 900px; --depth: 0.75; }
+.scenery .far { background-image: var(--far); --depth: 0.55; }
+.scenery .peaks { background-image: var(--peaks); --depth: 0.35; }
+.scenery .near { background-image: var(--near); --depth: 0.12; }
+.scenery .sky::after { content: ""; position: absolute; inset: 0; background: inherit; animation: twinkle 3.5s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 0; } to { opacity: .9; } }
+/* Browsers with scroll-driven animations do this without JavaScript; site.js handles the rest. */
+@keyframes drift { to { transform: translate3d(0, calc(var(--depth) * 760px), 0); } }
+@supports (animation-timeline: scroll()) {
+  .scenery > div { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 760px; }
+}
+.scenery.js > div { transform: translate3d(0, calc(var(--depth) * var(--scroll, 0px)), 0); }
 .about, main:has(.project) + .footer { position: relative; background: var(--bg-grouped); }
 .about::before, main:has(.project) + .footer::before {
   content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: calc(100% - 1px); height: 200px; pointer-events: none;
@@ -230,7 +245,7 @@ nav a:hover { color: var(--tint-text-pressed); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
-  body::after { animation: none; }
+  .scenery > div, .scenery .sky::after { animation: none !important; transform: none !important; }
   .feature:active, .card:active .thumb { transform: none; }
 }
 @media (prefers-contrast: more) {
