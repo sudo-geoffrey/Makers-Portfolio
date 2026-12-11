@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bar" x2="0" y2="1"><stop offset="0" stop-color="#4b9bff"/><stop offset=".2" stop-color="#1f66f0"/><stop offset="1" stop-color="#0a48d6"/></linearGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#3f86e0"/><stop offset="1" stop-color="#cfe6fb"/></linearGradient>
+    <linearGradient id="hill" x2="0" y2="1"><stop offset="0" stop-color="#93cf3c"/><stop offset="1" stop-color="#3f8f1c"/></linearGradient>
+    <linearGradient id="close" x2="0" y2="1"><stop offset="0" stop-color="#f58a6c"/><stop offset="1" stop-color="#d0391a"/></linearGradient>
+    <clipPath id="view"><path d="M6 20h52v38H6z"/></clipPath>
+  </defs>
+  <path d="M2 12a8 8 0 0 1 8-8h44a8 8 0 0 1 8 8v46a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#0a48d6"/>
+  <path d="M2 20v-8a8 8 0 0 1 8-8h44a8 8 0 0 1 8 8v8z" fill="url(#bar)"/>
+  <rect x="45" y="6.5" width="12" height="11" rx="2.5" fill="url(#close)" stroke="#fff" stroke-width="1.2"/>
+  <path d="m48.4 9.4 5.2 5.2m0-5.2-5.2 5.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <g clip-path="url(#view)">
+    <path d="M6 20h52v38H6z" fill="url(#sky)"/>
+    <path d="M14 34a4 4 0 0 1 1-7.900 6 6 0 0 1 11-1.600 5 5 0 0 1 7 4.500 2.600 2.600 0 0 1-1 5z" fill="#fff" opacity=".95"/>
+    <path d="M6 50c10-9 22-13 34-11 8 1.300 13 3.500 18 6v13H6z" fill="url(#hill)"/>
+    <path d="M6 54c14-6 30-7 52-1v5H6z" fill="#2f7a14" opacity=".35"/>
+  </g>
+</svg>

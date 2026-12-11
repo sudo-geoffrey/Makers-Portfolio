@@ -41,7 +41,6 @@ def home(prefix, anchor=""):
 def project_link(slug, from_root=True):
     return ("projects/" if from_root else "") + slug + ("" if CLEAN else ".html")
 
-MODEL_VIEWER = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"
 CHEVRON_LEFT = ('<svg class="chev" viewBox="0 0 12 20" aria-hidden="true">'
                 '<path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" '
                 'stroke-linecap="round" stroke-linejoin="round"/></svg>')
@@ -120,42 +119,19 @@ def ph(text, label, cls=""):
             f'<span class="ph-text">{esc(text)}</span></div>')
 
 
-MODEL_SCRIPT = """<script>
-document.addEventListener('click', e => {
-  const b = e.target.closest('.model-load'); if (!b) return;
-  const box = b.parentElement; b.disabled = true; b.textContent = 'Loading 3D model…';
-  const show = () => {
-    const mv = document.createElement('model-viewer');
-    mv.setAttribute('src', box.dataset.src); mv.setAttribute('alt', box.dataset.alt);
-    mv.setAttribute('camera-controls', ''); mv.setAttribute('touch-action', 'pan-y');
-    mv.setAttribute('shadow-intensity', '0.6');
-    if (box.dataset.orbit) mv.setAttribute('camera-orbit', box.dataset.orbit);
-    box.replaceChildren(mv);
-  };
-  if (customElements.get('model-viewer')) return show();
-  // A failed module URL stays failed for the page's life, so each retry uses a fresh URL.
-  const tries = Number(b.dataset.tries || 0); b.dataset.tries = tries + 1;
-  const s = document.createElement('script'); s.type = 'module';
-  s.src = '%s' + (tries ? '?retry=' + Date.now() : '');
-  s.onload = show;
-  s.onerror = () => { s.remove(); b.disabled = false; b.textContent = "3D model didn't load. Try again"; };
-  document.head.append(s);
-});
-</script>""" % MODEL_VIEWER
 
-# On the homepage the bar shows the name only once the large title has scrolled away,
-# and its separator appears once content scrolls under it, as in iOS.
-BAR_SCRIPT = """<script>
-(() => {
-  const bar = document.querySelector('.bar'), title = document.querySelector('.large-title');
-  const onScroll = () => bar.classList.toggle('scrolled', scrollY > 4);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  if (!title || !('IntersectionObserver' in window)) return;
-  bar.classList.add('collapsible');
-  new IntersectionObserver(entries => bar.classList.toggle('show-title', !entries[entries.length - 1].isIntersecting),
-    { rootMargin: '-52px 0px 0px 0px' }).observe(title);
-})();
-</script>"""
+# Sent by Cloudflare with every page (it reads out/public/_headers). Only files from this site can
+# run or load, so keep scripts in assets/ rather than inline. The 3D viewer needs WebAssembly,
+# blob: and inline styles.
+HEADERS = """/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+"""
 
 
 def page(*, title, description, body, prefix, editor, resume, needs_model=False, noindex=False,
@@ -177,6 +153,7 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
                f'\n<meta property="og:url" content="{esc(url)}">'
                f'\n<meta name="twitter:card" content="summary">')
     year = datetime.date.today().year
+    model_script = f'<script src="{prefix}assets/model.js"></script>\n' if needs_model else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -187,21 +164,23 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
 <meta name="color-scheme" content="light dark">{'<meta name="robots" content="noindex">' if noindex else ""}
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{prefix}assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="{prefix}assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{prefix}assets/icon-180.png">
 <link rel="stylesheet" href="{prefix}assets/style.css">{seo}{head_extra}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {banner}
 <header class="bar"><div class="wrap bar-inner">
-  <a class="brand" href="{home(prefix)}">Geoffrey Friberg</a>
+  <a class="brand" href="{home(prefix)}"><img class="brand-icon" src="{prefix}assets/icon.svg" alt="" width="22" height="22">Geoffrey Friberg</a>
   <nav aria-label="Main">{"".join(links)}</nav>
 </div></header>
 <main id="main">
 {body}
 </main>
 <footer class="footer"><div class="wrap">© {year} Geoffrey Friberg</div></footer>
-{MODEL_SCRIPT if needs_model else ""}
-{BAR_SCRIPT}
+{model_script}<script src="{prefix}assets/site.js"></script>
 </body>
 </html>
 """
@@ -237,7 +216,7 @@ def build_index(c, by_slug, editor):
     a = c["about"]
     photo = ""
     if a.get("photo") and kind_of(a["photo"]) == "image":
-        photo = f'<div class="about-photo">{media({"src": a["photo"], "alt": c["name"]}, "")}</div>'
+        photo = f'<div class="about-photo">{media({"src": a["photo"], "alt": a.get("photoAlt") or c["name"]}, "")}</div>'
     elif editor and a.get("photoHint"):
         photo = f'<div class="about-photo">{ph(a["photoHint"], "Photo")}</div>'
     paras = "".join(f"<p>{esc(t)}</p>" for t in a.get("paragraphs") or [])
@@ -368,6 +347,7 @@ def main():
             (out / "projects" / f"{slug}.html").write_text(build_project(c, by_slug[slug], nxt, editor), encoding="utf-8")
         if not editor:
             (out / "404.html").write_text(build_404(c), encoding="utf-8")
+            (out / "_headers").write_text(HEADERS, encoding="utf-8")
             robots = "User-agent: *\nAllow: /\n"
             if SITE_URL:
                 (out / "sitemap.xml").write_text(sitemap(order), encoding="utf-8")

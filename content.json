@@ -19,7 +19,8 @@
     }
   ],
   "about": {
-    "photo": null,
+    "photo": "assets/about.webp",
+    "photoAlt": "Geoffrey on a granite slope with a large backpack and a trekking pole, with snowy mountains behind",
     "photoHint": "Optional: a photo of you at a workbench or with a project. No school logos or location details.",
     "paragraphs": [
       "I like projects where hardware and software meet: soldering circuits, designing enclosures in Onshape, writing firmware for microcontrollers, and building apps in SwiftUI.",

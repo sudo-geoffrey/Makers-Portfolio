@@ -16,6 +16,12 @@ Photos from a phone usually contain the location where they were taken. Remove i
 
 To add a resume, put a public-safe PDF (no phone, address or email) in the repo and set `"resume": "resume.pdf"`.
 
+## Security
+
+`build.py` writes `out/public/_headers`, which tells Cloudflare to send security headers with every page (see `HEADERS`). Pages can only run and load files from this site, so put scripts in `assets/`, not inline, and don't link to a CDN. The 3D viewer is copied into `assets/vendor/` (`@google/model-viewer` 4.4.0); update it with `npm pack @google/model-viewer`.
+
+GitHub Pages ignores `_headers`, so only the Cloudflare site gets them.
+
 ## Publishing on Cloudflare
 
 `wrangler.jsonc` sets the site up as a Cloudflare Worker with no code: Cloudflare serves the files in `out/public`, shows `404.html` for unknown addresses, and serves `/projects/gimbal` from `projects/gimbal.html`.
