@@ -121,10 +121,10 @@ def ph(text, label, cls=""):
 
 
 # Sent by Cloudflare with every page (it reads out/public/_headers). Only files from this site can
-# run or load, so keep scripts in assets/ rather than inline. The 3D viewer needs WebAssembly,
+# run or load (plus Cloudflare Web Analytics, which Cloudflare adds to the live pages), so keep scripts in assets/ rather than inline. The 3D viewer needs WebAssembly,
 # blob: and inline styles.
 HEADERS = """/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data: https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

@@ -18,7 +18,7 @@ To add a resume, put a public-safe PDF (no phone, address or email) in the repo 
 
 ## Security
 
-`build.py` writes `out/public/_headers`, which tells Cloudflare to send security headers with every page (see `HEADERS`). Pages can only run and load files from this site, so put scripts in `assets/`, not inline, and don't link to a CDN. The 3D viewer is copied into `assets/vendor/` (`@google/model-viewer` 4.4.0); update it with `npm pack @google/model-viewer`.
+`build.py` writes `out/public/_headers`, which tells Cloudflare to send security headers with every page (see `HEADERS`). Pages can only run and load files from this site (and Cloudflare Web Analytics), so put scripts in `assets/`, not inline, and don't link to a CDN. The 3D viewer is copied into `assets/vendor/` (`@google/model-viewer` 4.4.0); update it with `npm pack @google/model-viewer`.
 
 GitHub Pages ignores `_headers`, so only the Cloudflare site gets them.
 
