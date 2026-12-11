@@ -8,6 +8,10 @@ Geoffrey Friberg's engineering portfolio: a static site built from `content.json
 2. Put photos, clips and 3D models in `assets/projects/<slug>/` and point to them from `content.json`, for example `"thumb": "assets/projects/gimbal/thumb.jpg"` or `"hero": {"src": "assets/projects/gimbal/model.glb", "poster": "assets/projects/gimbal/poster.jpg", "alt": "Gimbal CAD"}`. Gallery items take `src`, `alt` and `caption`.
 3. Run `python3 build.py` and open `out/editor/index.html`. Dashed boxes mark what's still missing.
 
+Gallery images are cropped to 4:3. To show them whole, set `"galleryLayout"` on the project: `"wide"` puts one large image on each row (graphs, slides), and `"phones"` is for tall screenshots. `"size": [width, height]` keeps the page from jumping while images load, and `"orbit"` sets a 3D model's starting angle.
+
+Photos from a phone usually contain the location where they were taken. Remove it before adding them: the repo and the site are public.
+
 `.mp4`/`.webm` files play only when clicked. `.glb`/`.gltf` models load only when someone clicks "View 3D model".
 
 To add a resume, put a public-safe PDF (no phone, address or email) in the repo and set `"resume": "resume.pdf"`.

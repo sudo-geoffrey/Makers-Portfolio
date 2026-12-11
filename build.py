@@ -93,7 +93,8 @@ def local(path, prefix):
 
 
 def media(item, prefix, eager=False):
-    """item: {"src", "alt", "poster"?}. Videos and 3D models load only when clicked."""
+    """item: {"src", "alt", "poster"?, "size"?, "orbit"?}. Videos and 3D models load only when clicked.
+    "size" is [width, height] in pixels, so the page doesn't jump while the image loads."""
     src = local(item["src"], prefix)
     alt = esc(item.get("alt", ""))
     poster = local(item["poster"], prefix) if item.get("poster") else ""
@@ -103,11 +104,13 @@ def media(item, prefix, eager=False):
         return (f'<video controls preload="none" playsinline{p} aria-label="{alt}">'
                 f'<source src="{esc(src)}"></video>')
     if k == "model":
+        orbit = f' data-orbit="{esc(item["orbit"])}"' if item.get("orbit") else ""  # starting camera angle
         img = f'<img src="{esc(poster)}" alt="" loading="lazy" decoding="async">' if poster else ""
-        return (f'<div class="model" data-src="{esc(src)}" data-alt="{alt}">{img}'
+        return (f'<div class="model" data-src="{esc(src)}" data-alt="{alt}"{orbit}>{img}'
                 f'<button type="button" class="model-load">View 3D model</button></div>')
     loading = "eager" if eager else "lazy"
-    return f'<img src="{esc(src)}" alt="{alt}" loading="{loading}" decoding="async">'
+    size = f' width="{item["size"][0]}" height="{item["size"][1]}"' if item.get("size") else ""
+    return f'<img src="{esc(src)}" alt="{alt}"{size} loading="{loading}" decoding="async">'
 
 
 def ph(text, label, cls=""):
@@ -125,6 +128,8 @@ document.addEventListener('click', e => {
     const mv = document.createElement('model-viewer');
     mv.setAttribute('src', box.dataset.src); mv.setAttribute('alt', box.dataset.alt);
     mv.setAttribute('camera-controls', ''); mv.setAttribute('touch-action', 'pan-y');
+    mv.setAttribute('shadow-intensity', '0.6');
+    if (box.dataset.orbit) mv.setAttribute('camera-orbit', box.dataset.orbit);
     box.replaceChildren(mv);
   };
   if (customElements.get('model-viewer')) return show();
@@ -282,6 +287,8 @@ def build_project(c, p, nxt, editor):
     hero = ""
     if p.get("hero"):
         hero = f'<figure class="hero-media">{media(p["hero"], pre, eager=True)}</figure>'
+        if p["hero"].get("caption"):
+            hero += f'<p class="hero-caption">{esc(p["hero"]["caption"])}</p>'
     elif editor and p.get("heroHint"):
         hero = f'<figure class="hero-media">{ph(p["heroHint"], "Main image, demo or 3D model", "tall")}</figure>'
 
@@ -300,7 +307,9 @@ def build_project(c, p, nxt, editor):
         figs += f"<figure>{media(g, pre)}{cap}</figure>"
     if editor:
         figs += "".join(f"<figure>{ph(h, 'Gallery')}</figure>" for h in p.get("galleryHints") or [])
-    gallery = f'<section><h2>Gallery</h2><div class="gallery">{figs}</div></section>' if figs else ""
+    # "wide" (one large image per row) and "phones" (tall screenshots) show images uncropped.
+    layout = f' {esc(p["galleryLayout"])}' if p.get("galleryLayout") else ""
+    gallery = f'<section><h2>Gallery</h2><div class="gallery{layout}">{figs}</div></section>' if figs else ""
 
     body = f"""
 <article class="wrap project">

@@ -55,17 +55,30 @@
       "built": "I built a muscle-sensing (EMG) wearable. I soldered the electronics, designed the enclosure in Onshape, and wrote the ESP32 interface in C++.",
       "testing": null,
       "testingHint": "How you tested the sensor and enclosure: what went wrong first, what you changed, and what the signal looked like after.",
-      "thumb": null,
+      "thumb": "assets/projects/emg-wearable/wearable.webp",
       "thumbHint": "The finished wearable, ideally on an arm.",
-      "hero": null,
+      "hero": {
+        "src": "assets/projects/emg-wearable/wearable.webp",
+        "alt": "The open white case with a 1100 mAh battery inside and a green light glowing from the circuit board under it",
+        "size": [1920, 1200]
+      },
       "heroHint": "A large photo of the wearable, a short demo clip of it reading a muscle flex, or the Onshape enclosure as a 3D model (.glb).",
-      "gallery": [],
+      "gallery": [
+        {
+          "src": "assets/projects/emg-wearable/case.glb",
+          "alt": "3D model of the two-part case: the body and its lid",
+          "caption": "The two-part case: the body and its lid.",
+          "poster": "assets/projects/emg-wearable/case.webp",
+          "orbit": "65deg 52deg 88%"
+        }
+      ],
       "galleryHints": [
         "Soldered board, close up",
-        "Onshape enclosure CAD",
         "Plot of the EMG signal during a flex",
-        "Wiring diagram or schematic"
-      ]
+        "Wiring diagram or schematic",
+        "The wearable on an arm"
+      ],
+      "galleryLayout": "wide"
     },
     {
       "slug": "rc-car",
@@ -75,16 +88,28 @@
       "built": "In UCLA's Microcontrollers program, I built a Wi-Fi-controlled RC car and designed its enclosure.",
       "testing": null,
       "testingHint": "What you tested (range, steering, fit of the enclosure), what failed, and what you changed.",
-      "thumb": null,
+      "thumb": "assets/projects/rc-car/car.webp",
       "thumbHint": "The finished car.",
-      "hero": null,
+      "hero": {
+        "src": "assets/projects/rc-car/car.webp",
+        "alt": "The RC car on a workbench: a black wedge-shaped body with large rear wheels, orange front wheels, and batteries taped on top",
+        "size": [1920, 1440]
+      },
       "heroHint": "A photo of the car, a short clip of it driving, or the enclosure as a 3D model (.glb).",
-      "gallery": [],
+      "gallery": [
+        {
+          "src": "assets/projects/rc-car/driving.mp4",
+          "alt": "Short clip of the RC car on the floor",
+          "caption": "The car on the floor.",
+          "poster": "assets/projects/rc-car/driving.webp"
+        }
+      ],
       "galleryHints": [
         "Electronics before the enclosure went on",
         "Enclosure CAD",
         "The control interface"
-      ]
+      ],
+      "galleryLayout": "wide"
     },
     {
       "slug": "gimbal",
@@ -132,16 +157,73 @@
       "built": "I trained a machine-learning model to predict fire size ranges from location, weather, and ignition data.",
       "testing": null,
       "testingHint": "How you split and evaluated the data, which features mattered, and what you changed between versions. Only real results.",
-      "thumb": null,
+      "thumb": "assets/projects/wildfire/thumb.webp",
       "thumbHint": "A plot from the project, like a confusion matrix or feature importance.",
-      "hero": null,
+      "hero": {
+        "src": "assets/projects/wildfire/clusters.webp",
+        "alt": "Map of U.S. wildfires plotted by longitude and latitude, colored by which of 50 groups each fire belongs to",
+        "size": [1088, 398],
+        "caption": "Fires grouped into 50 regions by location."
+      },
       "heroHint": "Your clearest plot or results chart. Keep maps at state level or coarser.",
-      "gallery": [],
-      "galleryHints": [
-        "Confusion matrix",
-        "Feature importance",
-        "A sample of the input data (no exact locations)"
-      ]
+      "gallery": [
+        {
+          "src": "assets/projects/wildfire/predicted-vs-actual.webp",
+          "alt": "Scatter plot of predicted against actual acres, with a dashed line for a perfect prediction",
+          "caption": "Predicted against actual acres. The dashed line is a perfect prediction.",
+          "size": [1043, 423]
+        },
+        {
+          "src": "assets/projects/wildfire/model-comparison.webp",
+          "alt": "Bar chart of acres away from the real value: about 2,300 for the average, 1,300 for the model with bins, and 1,250 for the model with all data",
+          "caption": "How many acres off each method was. Lower is better.",
+          "size": [613, 873]
+        },
+        {
+          "src": "assets/projects/wildfire/size-by-cause.webp",
+          "alt": "Box plot of fire size for nine causes on a log scale",
+          "caption": "Fire size by cause, on a log scale. Most fires are small, and a few are enormous.",
+          "size": [1107, 399]
+        },
+        {
+          "src": "assets/projects/wildfire/causes.webp",
+          "alt": "Pie chart of fire causes: natural 25.8%, unknown 25.1%, equipment use 15.6%, arson 12.2%, and smaller shares for the rest",
+          "caption": "What started the fires.",
+          "size": [952, 382]
+        },
+        {
+          "src": "assets/projects/wildfire/average-by-cause.webp",
+          "alt": "Bar chart of average acres burned by cause, with natural fires highest at just over 1,000",
+          "caption": "Average acres by cause. Natural fires come out far ahead.",
+          "size": [1107, 423]
+        },
+        {
+          "src": "assets/projects/wildfire/median-by-cause.webp",
+          "alt": "Bar chart of median acres burned by cause, with firearms highest at about 9",
+          "caption": "Median acres by cause. The order changes, because a few huge fires pull up the averages.",
+          "size": [1084, 423]
+        },
+        {
+          "src": "assets/projects/wildfire/day-of-year.webp",
+          "alt": "Line chart of acres burned by day of the year, colored by season, peaking in summer",
+          "caption": "Acres burned by day of the year, with the peak in summer.",
+          "size": [1106, 425]
+        },
+        {
+          "src": "assets/projects/wildfire/acres-per-year.webp",
+          "alt": "Bar chart of total acres burned per year from 1990 to 2024, highest in 2020 and 2021",
+          "caption": "Total acres burned per year.",
+          "size": [1307, 423]
+        },
+        {
+          "src": "assets/projects/wildfire/fire-count.webp",
+          "alt": "Bar chart of the number of fires per year from 1990 to 2024",
+          "caption": "Number of fires per year.",
+          "size": [1007, 423]
+        }
+      ],
+      "galleryHints": [],
+      "galleryLayout": "wide"
     },
     {
       "slug": "brew",
@@ -151,16 +233,48 @@
       "built": "I built a SwiftUI app where teens capture a feeling through media, then revisit it and reflect on it in words. I submitted it to the Congressional App Challenge.",
       "testing": null,
       "testingHint": "Who tried it, what they said, and what you changed.",
-      "thumb": null,
+      "thumb": "assets/projects/brew/thumb.webp",
       "thumbHint": "An app screenshot with sample entries only, no real journal data.",
-      "hero": null,
+      "hero": {
+        "src": "assets/projects/brew/hero.webp",
+        "alt": "Three Brew screens: the list of saved entries, an entry with a map, and an entry with a sketch and a reflection",
+        "size": [1920, 1200]
+      },
       "heroHint": "A screenshot or short screen recording using made-up entries.",
-      "gallery": [],
-      "galleryHints": [
-        "Capturing a feeling",
-        "Revisiting an entry",
-        "Writing a reflection"
-      ]
+      "gallery": [
+        {
+          "src": "assets/projects/brew/create.webp",
+          "alt": "Glass bubbles for adding a place, photo, sound, drawing or words over a colorful gradient",
+          "caption": "Capturing a feeling. Each bubble adds something, like a photo, sound or drawing.",
+          "size": [900, 1957]
+        },
+        {
+          "src": "assets/projects/brew/home.webp",
+          "alt": "List of six colorful cards, each with a title and a short reflection",
+          "caption": "Saved entries.",
+          "size": [900, 1957]
+        },
+        {
+          "src": "assets/projects/brew/map.webp",
+          "alt": "Satellite map with a pin for each entry",
+          "caption": "Entries on a map.",
+          "size": [900, 1957]
+        },
+        {
+          "src": "assets/projects/brew/detail.webp",
+          "alt": "An entry titled First Cold Swim with a satellite view of a beach",
+          "caption": "Revisiting an entry.",
+          "size": [900, 1957]
+        },
+        {
+          "src": "assets/projects/brew/reflect.webp",
+          "alt": "An entry with a sketch of a sun and waves, a reflection, and a box to add another",
+          "caption": "Adding a reflection. All entries shown are made-up examples.",
+          "size": [900, 1957]
+        }
+      ],
+      "galleryHints": [],
+      "galleryLayout": "phones"
     },
     {
       "slug": "unprompted",
@@ -170,16 +284,66 @@
       "built": "I built an app that gives people a moment to think before they reach for AI.",
       "testing": "I beta-tested the app.",
       "testingHint": "What beta testers told you and what you changed because of it.",
-      "thumb": null,
+      "thumb": "assets/projects/unprompted/thumb.webp",
       "thumbHint": "Screenshots/Portfolio/01-title.png from the Unprompted repo would work.",
-      "hero": null,
+      "hero": {
+        "src": "assets/projects/unprompted/title.webp",
+        "alt": "Unprompted on three phones beside the line: Your thinking belongs to you",
+        "size": [1800, 1012]
+      },
       "heroHint": "Screenshots/Portfolio/02-how-it-works.png, or a short screen recording.",
-      "gallery": [],
-      "galleryHints": [
-        "Thinking Gym (04-thinking-gym.png)",
-        "The planet (03-planet.png)",
-        "Light and dark mode (08-light-and-dark.png)"
-      ]
+      "gallery": [
+        {
+          "src": "assets/projects/unprompted/how-it-works.webp",
+          "alt": "Three phones showing the steps: open your AI app, write a rough first try, then ask",
+          "caption": "How it works.",
+          "size": [1800, 1012]
+        },
+        {
+          "src": "assets/projects/unprompted/thinking-gym.webp",
+          "alt": "Three phones showing Thinking Gym workouts",
+          "caption": "Thinking Gym: short workouts with no AI.",
+          "size": [1800, 1012]
+        },
+        {
+          "src": "assets/projects/unprompted/planet.webp",
+          "alt": "Two phones showing a blue planet with an island for each friend",
+          "caption": "A planet you share with friends.",
+          "size": [1800, 1012]
+        },
+        {
+          "src": "assets/projects/unprompted/brain.webp",
+          "alt": "Two phones showing a 3D brain that fills in with color",
+          "caption": "Your brain fills in with each first try.",
+          "size": [1800, 1012]
+        },
+        {
+          "src": "assets/projects/unprompted/intro-story.webp",
+          "alt": "Six phones showing scenes from the intro",
+          "caption": "The intro story.",
+          "size": [1800, 1012]
+        },
+        {
+          "src": "assets/projects/unprompted/3d-objects.webp",
+          "alt": "Two phones showing the 3D objects in the app",
+          "caption": "The 3D objects.",
+          "size": [1800, 1012]
+        },
+        {
+          "src": "assets/projects/unprompted/light-and-dark.webp",
+          "alt": "The home and planet screens in light and dark mode",
+          "caption": "Light and dark mode.",
+          "size": [1800, 1012]
+        },
+        {
+          "src": "assets/projects/unprompted/iphone-and-ipad.webp",
+          "alt": "The app on an iPad and an iPhone",
+          "caption": "iPhone and iPad.",
+          "size": [1800, 1012]
+        }
+      ],
+      "galleryHints": [],
+      "galleryLayout": "wide"
     }
   ]
 }
