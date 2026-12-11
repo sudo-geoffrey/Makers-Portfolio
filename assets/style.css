@@ -5,15 +5,15 @@
 :root {
   --bg: #ffffff;
   --bg-grouped: #e3f4fc;
-  --wash: #d6effc;
+  --wash: #b9e2f9;
   --fill: rgba(16, 140, 165, 0.11);
   --label: #06292f;
-  --label-2: #47656d;
+  --label-2: #34525a;
   --separator: rgba(10, 90, 110, 0.22);
   --tint: #0a7480;
   --tint-pressed: #075a64;
-  --tint-text: #0a7480;
-  --tint-text-pressed: #064e57;
+  --tint-text: #07606a;
+  --tint-text-pressed: #04434b;
   --on-tint: #ffffff;
   --aqua: #22cfdc;
   --marker: #b5f1f3;
@@ -21,7 +21,11 @@
   --feature: linear-gradient(120deg, #bfe6fb, #6fe0e6);
   --on-feature: #06323b;
   --on-feature-2: #1b4c56;
-  --bar: rgba(214, 239, 252, 0.8);
+  --bar: rgba(185, 226, 249, 0.8);
+  --mountains: url(mountains-light.svg);
+  --ridge: url(ridge-light.svg);
+  --sky: url(sky-light.svg);
+  --stars: url(stars-light.svg);
   --cell: #ffffff;
   --ph: #8a6d1f;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -47,6 +51,10 @@
     --on-feature: #ffffff;
     --on-feature-2: #d5f1f5;
     --bar: rgba(10, 51, 64, 0.8);
+    --mountains: url(mountains-dark.svg);
+    --ridge: url(ridge-dark.svg);
+    --sky: url(sky-dark.svg);
+    --stars: url(stars-dark.svg);
     --cell: #12343d;
     --ph: #e0b84f;
   }
@@ -55,12 +63,29 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: linear-gradient(var(--wash), var(--bg) 620px) no-repeat var(--bg); color: var(--label);
+  margin: 0; color: var(--label);
+  background: linear-gradient(var(--wash), transparent 700px) no-repeat, var(--stars) center top / 900px var(--bg);
   font: 400 1.0625rem/1.47 var(--font); letter-spacing: -0.022em;
   -webkit-font-smoothing: antialiased;
   display: flex; flex-direction: column; min-height: 100vh;
 }
 main { flex: 1; }
+
+/* Scenery: mountains behind the top of every page, stars in the sky, and a second ridge under
+   the last section. All of it sits behind the content (z-index -1) and ignores clicks. */
+body { position: relative; }
+body::before, body::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 760px; pointer-events: none; }
+body::before {
+  background: var(--mountains) 50% 100% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
+}
+body::after { z-index: -2; height: 420px; background: var(--sky) center top / 900px; animation: twinkle 5s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .45; } }
+.about, main:has(.project) + .footer { position: relative; background: var(--bg-grouped); }
+.about::before, main:has(.project) + .footer::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: calc(100% - 1px); height: 200px; pointer-events: none;
+  background: var(--ridge) 50% 100% / cover no-repeat;
+}
 a { color: var(--tint-text); text-decoration: none; }
 img, video { display: block; width: 100%; height: auto; }
 h1, h2, h3 { font-family: var(--font-display); }
@@ -120,7 +145,7 @@ nav a:hover { color: var(--tint-text-pressed); }
 }
 
 /* Project groups */
-.projects { padding-bottom: 88px; }
+.projects { padding-bottom: 240px; }
 .group h2 { margin: 64px 0 18px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.028em; line-height: 1.15; }
 .grid { display: grid; gap: 36px 24px; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
 .card { display: block; color: var(--label); }
@@ -138,7 +163,7 @@ nav a:hover { color: var(--tint-text-pressed); }
 .group h2::before, .about h2::before { content: ""; display: block; width: 36px; height: 5px; margin-bottom: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--aqua), #8fd3f8); }
 
 /* About: the baby blue band */
-.about { background: var(--bg-grouped); padding: 64px 0 88px; }
+.about { padding: 48px 0 88px; }
 .about h2 { margin: 0 0 20px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.028em; }
 .about-grid { display: grid; gap: 32px; }
 @media (min-width: 760px) { .about-grid:has(.about-photo) { grid-template-columns: 280px 1fr; } }
@@ -147,7 +172,7 @@ nav a:hover { color: var(--tint-text-pressed); }
 .about-text p { margin: 0 0 16px; }
 
 /* Project page */
-.project { max-width: 860px; padding-top: 8px; padding-bottom: 88px; }
+.project { max-width: 860px; padding-top: 8px; padding-bottom: 250px; }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -4px; padding-right: 8px; font-size: 1.0625rem; }
 .back:hover { color: var(--tint-text-pressed); }
 .chev { width: 10px; height: 17px; flex: none; }
@@ -205,6 +230,7 @@ nav a:hover { color: var(--tint-text-pressed); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+  body::after { animation: none; }
   .feature:active, .card:active .thumb { transform: none; }
 }
 @media (prefers-contrast: more) {
@@ -232,6 +258,8 @@ p { text-wrap: pretty; }
 /* 404 */
 .missing { padding-top: clamp(40px, 8vw, 88px); }
 .missing .next { margin-top: 40px; max-width: 420px; }
+
+main:has(.project) + .footer { box-shadow: none; }
 
 /* Links in About: an inset grouped list */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
