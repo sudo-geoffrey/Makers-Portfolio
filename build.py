@@ -162,8 +162,8 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="color-scheme" content="light dark">{'<meta name="robots" content="noindex">' if noindex else ""}
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d6effc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a3340" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{prefix}assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="{prefix}assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{prefix}assets/icon-180.png">
