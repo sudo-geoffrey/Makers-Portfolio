@@ -300,6 +300,12 @@ def build_project(c, p, nxt, editor):
     testing_sec = f'<section><h2>Testing &amp; iteration</h2>{testing}</section>' if testing else ""
 
     notebook = ""
+    if p.get("linkUrl"):
+        notebook = f'<a class="notebook-link" target="_blank" rel="noopener" href="{esc(p["linkUrl"])}">{esc(p["linkLabel"])} ↗{NEW_TAB}</a>'
+        if p.get("sourceUrl"):
+            notebook += f' <a style="display:inline-block;margin:0 12px 20px;color:var(--tint-text)" href="{esc(p["sourceUrl"])}" target="_blank" rel="noopener">View on GitHub ↗{NEW_TAB}</a>'
+    if p.get("details"):
+        testing_sec = f'<section><h2>{"How I built it" if p["slug"] == "brew" else "Practice with friends"}</h2><p>{esc(p["details"])}</p></section>' + testing_sec
     if p.get("notebook"):
         code = (ROOT / "field-media/notebook.txt").read_text(encoding="utf-8")
         notebook = f'<a class="notebook-link" target="_blank" rel="noopener" href="{esc(p["notebook"])}">Open notebook in Google Colab ↗{NEW_TAB}</a>'
