@@ -175,7 +175,9 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
 .gallery.wide video {{background:#111;aspect-ratio:auto}}
 .thumb img[src^="field-media/"] {{object-fit:contain}}
 .thumb:has(img[src^="field-media/"]) {{background:white}}
-.thumb:has(img[src$="EMG_Cover.webp"]) {{background:#090909}}
+.hero-media:has(img[src$="EMG_Cover.webp"]) {{background:white}}
+* {{scrollbar-width:none}}
+*::-webkit-scrollbar {{display:none}}
 .reader {{height:74vh;overflow:auto;border-radius:14px;background:#45474b;padding:10px;resize:vertical}}
 .reader img {{margin:0 auto 10px;box-shadow:0 2px 6px #0005}}
 #zoom:checked ~ .reader img {{width:1200px;max-width:none}}

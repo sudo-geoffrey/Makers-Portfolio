@@ -24,7 +24,7 @@
     "photoHint": "Optional: a photo of you at a workbench or with a project. No school logos or location details.",
     "paragraphs": [
       "I like projects where hardware and software meet: soldering circuits, designing enclosures in Onshape, writing firmware for microcontrollers, and building apps in SwiftUI.",
-      "I've built a Wi-Fi-controlled car in UCLA's Microcontrollers program, helped assemble our engineering club’s five-foot UAV, and taught myself calculus to write gimbal stabilization software."
+      "I've built a Wi-Fi-controlled car in UCLA's Microcontrollers program, helped assemble our engineering club’s five-foot UAV, and used quaternions to stabilize a camera gimbal."
     ],
     "todo": "Add a sentence or two in your own words: what you want to work on next, or what got you into building things."
   },
@@ -140,11 +140,11 @@
     {
       "slug": "gimbal",
       "title": "Gimbal Software & Assembly",
-      "blurb": "I assembled the gimbal and wrote the PID software that keeps the camera level.",
-      "goal": "I put the gimbal together and wrote the software to keep the camera level as the mount tilts.",
-      "built": "I taught myself the calculus behind PID control to tune the camera’s response. My code adjusts the motors based on how far the camera is from level, how long the error has persisted, and how quickly it changes.",
+      "blurb": "I assembled the gimbal and wrote software that uses quaternions to keep the camera level.",
+      "goal": "Keep the camera level as the mount tilts and rotates.",
+      "built": "I put the gimbal together and wrote the stabilization software. I used quaternions to represent the camera’s orientation in three dimensions and calculate how to correct its tilt as the mount moves.",
       "testing": null,
-      "testingHint": "How you tuned the P, I and D terms, and what the gimbal did before and after tuning.",
+      "testingHint": "How the camera responded when you tilted the mount along multiple axes.",
       "thumb": "field-media/gimbal.webp",
       "thumbHint": "The gimbal.",
       "hero": {
