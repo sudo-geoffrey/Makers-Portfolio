@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 1100" preserveAspectRatio="none">
+<defs>
+<linearGradient id="fold"><stop stop-color="#250005"/><stop offset=".23" stop-color="#690514"/><stop offset=".54" stop-color="#b31827"/><stop offset=".72" stop-color="#8f0b17"/><stop offset="1" stop-color="#390008"/></linearGradient>
+<linearGradient id="band"><stop stop-color="#703711"/><stop offset=".45" stop-color="#ffdf8c"/><stop offset=".75" stop-color="#d19234"/><stop offset="1" stop-color="#67310b"/></linearGradient>
+<path id="panel" d="M0 0H300Q274 407 116 655Q205 876 218 1100H0Z" fill="url(#fold)" stroke="#53040d"/>
+</defs>
+<use href="#panel"/><use href="#panel" transform="scale(.8 1)"/><use href="#panel" transform="scale(.59 1)"/><use href="#panel" transform="scale(.4 1)"/><use href="#panel" transform="scale(.22 1)"/>
+<path d="M300 0Q274 407 116 655Q205 876 218 1100M290 0Q264 407 110 655Q195 876 208 1100" fill="none" stroke="#d49c52" stroke-width="2"/>
+<path d="M0 626Q74 654 122 641L122 664Q59 678 0 648Z" fill="url(#band)"/>
+<path d="M120 654Q171 680 152 763" fill="none" stroke="#db9945" stroke-width="5"/>
+<path d="M152 746l-14 55h28Z" fill="url(#band)"/><circle cx="152" cy="747" r="9" fill="url(#band)"/>
+</svg>

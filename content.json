@@ -23,10 +23,10 @@
     "photoAlt": "Geoffrey on a granite slope with a large backpack and a trekking pole, with snowy mountains behind",
     "photoHint": "Optional: a photo of you at a workbench or with a project. No school logos or location details.",
     "paragraphs": [
-      "I like projects where hardware and software meet: soldering circuits, designing enclosures in Onshape, writing firmware for microcontrollers, and building apps in SwiftUI.",
-      "I've built a Wi-Fi-controlled car in UCLA's Microcontrollers program, helped assemble our engineering club’s five-foot UAV, and used quaternions to stabilize a camera gimbal."
-    ],
-    "todo": "Add a sentence or two in your own words: what you want to work on next, or what got you into building things."
+      "I’m super interested in making computers more accessible and finding ways for technology to strengthen our creativity. I especially love combining biology and electronics. What if a small muscle movement could let someone control a computer?",
+      "At school, I’m involved in student council and engineering club. I also volunteer at a community farm and spend part of my summer as a Camp Harmony counselor.",
+      "Outside of school, I love singing, musical theatre, and backpacking. I really hope you enjoy my portfolio 🥳"
+    ]
   },
   "featured": "emg-wearable",
   "groups": [

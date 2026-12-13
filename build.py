@@ -140,6 +140,8 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
               'the public site leaves them out.</div>') if editor else ""
     links = [f'<a href="{home(prefix, "#projects")}">Projects</a>',
              f'<a href="{home(prefix, "#about")}">About</a>']
+    current = ' aria-current="page"' if path == "performance" else ""
+    links.append(f'<a href="{prefix}performance{"" if CLEAN else ".html"}"{current}>Performance</a>')
     if resume:
         resume = "resume" if CLEAN else "resume.html"
         links.append(f'<a href="{prefix}{esc(resume)}">Resume</a>')
@@ -170,6 +172,13 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
 <link rel="apple-touch-icon" href="{prefix}assets/icon-180.png">
 <link rel="stylesheet" href="{prefix}assets/style.css">{seo}{head_extra}
 <style>
+.watch {{font-weight:600;text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:620px){{
+ .bar-inner {{flex-direction:column;gap:0;padding:7px 8px 0}}
+ nav {{width:100%;justify-content:space-evenly}}
+ nav a,nav a:last-child {{padding:0 3px;margin:0;font-size:clamp(12px,3.65vw,16px);min-height:38px}}
+ #about,#projects {{scroll-margin-top:85px}}
+}}
 .gallery.wide video,.hero-media img {{max-height:72vh;object-fit:contain}}
 .gallery.wide img {{margin:auto}}
 .gallery.wide video {{background:#111;aspect-ratio:auto}}
@@ -241,6 +250,7 @@ def build_index(c, by_slug, editor):
     paras = "".join(f"<p>{esc(t)}</p>" for t in a.get("paragraphs") or [])
     if editor and a.get("todo"):
         paras += ph(a["todo"], "To write")
+    paras += f'<p><a class="watch" href="performance{"" if CLEAN else ".html"}">Watch me sing →</a></p>'
     rows = []
     if c.get("resume"):
         rows.append(("Resume", "resume" if CLEAN else "resume.html"))
@@ -354,8 +364,33 @@ def build_404(c):
                 editor=False, resume=c.get("resume"), noindex=True)
 
 
+def performance(c, editor):
+    body = f"""
+<article class="show">
+  <div class="billing">Live with the band</div>
+  <h1>Performance</h1>
+  <p class="artist">Geoffrey Friberg</p>
+  <div class="player">
+    <video width="320" height="568" controls playsinline preload="metadata"
+      aria-label="Geoffrey Friberg singing live with a band" poster="stage/live.webp">
+      <source src="stage/live.mp4" type="video/mp4">
+      <a href="stage/live.mp4">Watch the performance</a>
+    </video>
+  </div>
+  <div class="credit">Vocals · 4:18</div>
+  <div class="encore">
+    <p>Thanks for listening!</p>
+    <a href="{home("", "#about")}">Back to my portfolio</a>
+  </div>
+</article>"""
+    html = page(title="Performance — Geoffrey Friberg", description="Watch Geoffrey Friberg sing live with a band.",
+                body=body, prefix="", editor=editor, resume=c.get("resume"), path="performance",
+                head_extra='<link rel="stylesheet" href="stage/club.css">')
+    return html.replace("#b9e2f9", "#720e1b").replace("#0a3340", "#720e1b")
+
+
 def sitemap(order):
-    urls = [absolute("")] + [absolute(project_link(s)) for s in order]
+    urls = [absolute(""), absolute("performance")] + [absolute(project_link(s)) for s in order]
     items = "".join(f"  <url><loc>{esc(u)}</loc></url>\n" for u in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
@@ -374,6 +409,8 @@ def main():
         out = ROOT / "out" / mode
         shutil.rmtree(out, ignore_errors=True)
         shutil.copytree(ROOT / "assets", out / "assets")
+        shutil.copytree(ROOT / "stage", out / "stage")
+        (out / "performance.html").write_text(performance(c, editor), encoding="utf-8")
         (out / "projects").mkdir()
         (out / "index.html").write_text(build_index(c, by_slug, editor), encoding="utf-8")
         for i, slug in enumerate(order):
