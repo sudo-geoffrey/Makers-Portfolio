@@ -1,0 +1,433 @@
+# In Google Colab, download the project and its data, and install CatBoost
+import sys
+if 'google.colab' in sys.modules:
+    !git clone -q https://github.com/sudo-geoffrey/Wildfire-Size-Prediction
+    %cd Wildfire-Size-Prediction
+    %pip install -q catboost meteostat
+
+import numpy as np
+import pandas as pd
+import plotly.express as px
+
+rows = 50000
+df = pd.read_csv('data/FireData.csv.gz')
+
+df.sort_values(by = 'REVDATE')
+
+print(df.shape)
+
+# df = df.head(rows) # First X rows cause data set is like giant, probably gonna add size filters later
+
+df.describe('')
+
+df_clean = df.drop(columns = ['COMPLEXNAME', 'SHAPE', 'FIRERPTQC', 'COMMENTS', 'GLOBALID', 'OBJECTID', 'POINTTYPE', 'DBSOURCEID', 'LONGDD83', 'LATDD83', 'ACCURACY']) # Remove more when you get the chance
+df_clean = df_clean.rename(columns = {"X": "lon", "Y": "lat"})
+
+
+#Change cause map to be more specific if necessary
+cause_map = {
+    "Lightning": "Natural",
+    "1 - Lightning": "Natural",
+    "Natural": "Natural",
+    "Other Natural Cause": "Natural",
+
+    "Arson": "Arson",
+    "Incendiary": "Arson",
+    "7-Arson": "Arson",
+
+    "Campfire": "Campfire",
+    "Camping": "Campfire",
+    "Camping ": "Campfire",
+    "4 - Campfire": "Campfire",
+
+    "Debris Burning": "Debris Burning",
+    "Debris burning": "Debris Burning",
+    "5 - Debris Burning": "Debris Burning",
+    "5 -  Debris Burning": "Debris Burning",
+    "5-Debris burning": "Debris Burning",
+    "Debris/Open Burning": "Debris Burning",
+    "5 - Debris burning": "Debris Burning",
+
+    "Equipment": "Equipment Use",
+    "Equipment Use": "Equipment Use",
+    "Equip/vehicle use": "Equipment Use",
+    "Utilities": "Equipment Use",
+    "Powgen/trans/distrib": "Equipment Use",
+
+    "Smoking": "Other Human",
+
+    "Firearms/Weapons": "Firearms",
+    "Firearms/Weapons ": "Firearms",
+
+    "Children": "Other Human",
+
+    "Railroad": "Other",
+
+    "Other Human Cause": "Other Human",
+    "Miscellaneous": "Other",
+    "9 - Miscellaneous": "Other",
+    "9 -  Miscellaneous": "Other",
+    "Other causes": "Other",
+    "Human": "Other Human",
+
+    "Undetermined": "Unknown",
+    "Undertermined": "Unknown",
+    " Undetermined": "Unknown",
+    "Cause not Identified": "Unknown",
+    "Investigated But Und": "Unknown",
+    "nan": "Unknown",
+    float("nan"): "Unknown"
+}
+
+df_clean["STATCAUSE"] = df_clean["STATCAUSE"].replace(cause_map)
+
+
+
+df_clean = df_clean.dropna(subset = ['lat', 'lon', 'SIZECLASS','TOTALACRES', 'DISCOVERYDATETIME']) # deletes rows where lat and lon and NAN
+df_clean = df_clean[df['STATCAUSE'].astype(str).str.isnumeric()==False] # Makes sure the cause isnt just a number, the dataset is weird with how it logs causes
+
+
+
+df_clean = df_clean[df['TOTALACRES'] > 0.5] #This filter cuts count in half watch out
+df_clean = df_clean[df['FIREYEAR'] <= 2025]
+df_clean = df_clean[df['FIREYEAR'] >= 1990]
+
+# print(df_clean['lat'].dtypes)
+# print(df_clean['lon'].dtypes)
+# print(df[['X', 'Y']].head())
+df_clean.describe() #To make sure everything wasnt deleted
+
+# print(df_clean['FIREYEAR'].mode())
+
+print(df_clean.columns)
+
+print(df['DISCOVERYDATETIME'].dtype)
+df['DISCOVERYDATETIME'] = pd.to_datetime(df['DISCOVERYDATETIME'], errors='coerce')
+print(df['DISCOVERYDATETIME'].dtype)
+print(df['DISCOVERYDATETIME'].head())
+
+df_clean = df_clean.reset_index()
+
+fig = px.scatter_mapbox(df_clean, lat='lat', lon='lon', zoom = 5, mapbox_style = 'open-street-map', size = 'TOTALACRES', color = 'STATCAUSE') #, color="peak_hour", size="car_hours",
+                  #color_continuous_scale=px.colors.cyclical.IceFire, size_max=15, zoom=10)
+# fig.update_traces(cluster=dict(enabled=True))
+fig.show()
+
+# fig2 = px.histogram(x = df_clean['FIREYEAR'], labels= {'x' : "Year", 'count' : "Fire Count"}, title = "Fire counts over the years")
+
+# fig2.show()
+
+# fig3 = px.scatter(x = df_clean['FIREYEAR'], y = df_clean["TOTALACRES"])
+
+# fig3.show()
+mean_acres = df_clean.groupby("STATCAUSE")["TOTALACRES"].mean().reset_index()
+median_acres = df_clean.groupby("STATCAUSE")["TOTALACRES"].median().reset_index()
+
+fig = px.box(df_clean[df_clean['TOTALACRES'] > 0], x='STATCAUSE', y='TOTALACRES', color='STATCAUSE')
+fig.show()
+
+yearly_acres = df_clean.groupby("FIREYEAR")["TOTALACRES"].sum().reset_index()
+
+fig4 = px.bar(
+    yearly_acres,
+    x="FIREYEAR",
+    y="TOTALACRES",
+    title="Total Acres Burned per Year",
+    labels={"FIREYEAR": "Year", "TOTALACRES": "Total Acres Burned"}
+)
+
+fig4.show()
+
+# yearly_by_cause = df_clean.groupby(["FIREYEAR", "STATCAUSE"]).size().reset_index(name = "CAUSECOUNT")
+
+
+
+# causeArray = []
+# for cause in df_clean['STATCAUSE']:
+#     if cause not in causeArray:
+#         causeArray.append(cause)
+#         print(cause)
+
+# px.line(yearly_by_cause, x = 'FIREYEAR', y = "CAUSECOUNT", color = 'STATCAUSE')
+
+# cause_counts = df_clean['STATCAUSE'].value_counts().reset_index()
+# cause_counts.columns = ['Cause', 'Count']
+
+# px.pie(cause_counts, names = "Cause", values = 'Count', title = 'Fire Causes')
+
+%%script echo Skipped: this step looks up the weather for every fire and takes hours. Its results are saved in data/FinalFireData.csv.gz. Delete this first line to run it again.
+import asyncio # For async
+from meteostat import Daily, Stations # For weather
+import pandas as pd # PANDAS
+import numpy as np # NUMPYY for conversions and handling data
+from datetime import timedelta # For converting the dates to a range of dates to use in the Daily function
+import os # To save the csv every 250 iterations to make sure progress isnt lost in case of a crash
+from tqdm.asyncio import tqdm # for viewing progress
+import concurrent.futures # Concurrency!
+
+# Initialize columns if they don't exist
+for col in ['tavg', 'prcp', 'wspd', 'tmax', 'tmin', 'altitude']:
+    if col not in df_clean.columns:
+        df_clean[col] = np.nan
+
+# Set directory for saving CSVs 
+save_directory = "~/fire_data_backups"
+save_directory = os.path.expanduser(save_directory)
+os.makedirs(save_directory, exist_ok=True)
+
+# Global stations object
+stations = Stations()
+
+df_clean = pd.read_csv('AAA.csv')
+
+def fetch_weather_for_row(row_data):
+    #Function to fetch from a single row
+    index, row = row_data # splitting!
+
+    #Checking if there is no lat / lon missing before requuesting data
+    if pd.isnull(row['lat']) or pd.isnull(row['lon']) or pd.isnull(row['DISCOVERYDATETIME']):
+        return index, None, f"Missing data"
+    if not (-90 <= row['lat'] <= 90 and -180 <= row['lon'] <= 180):
+        return index, None, f"Invalid coordinates"
+    
+    # Converting date to be used by MeteoStat
+    try:
+        date = pd.to_datetime(row['DISCOVERYDATETIME']).normalize().to_pydatetime().replace(tzinfo=None) #Removes timezone, and converts to datetime.datetime
+        #First, we get the row date, then we normalize it which means we remove the time part so its just midnight in time cause we dont want to input time when asking for weather, then we convert it to python datetime.datetime, then we remove timezone data because there were errors when keeping it in
+
+        start = date - timedelta(days=1) #Makes a range
+        end = date + timedelta(days=1)
+    except Exception as e:
+        return index, None, f"Date processing failed: {e}"
+    
+    # Station Finding
+    try:
+        # Find nearby stations using the lat and lon of the row
+        station_df = stations.nearby(row['lat'], row['lon']).fetch(5)
+        
+        #If no stations exist, theres no data 😔
+        if station_df.empty:
+            return index, None, f"No nearby stations"
+        
+        if station_df['distance'].min() > 500_000:
+            return index, None, f"Stations too far"
+
+
+        #After station is found, we gotta prepare a request
+        for station_id in station_df.index:
+            try:
+                #Daily is the function to get the reqest
+                req = Daily(station_id, start, end)
+                d = req.fetch() # fetch!!, returns a dataframe
+
+
+                
+                #So if data was returned:
+                if d is not None and not d.empty and len(d) > 0:
+                    #Use the middle day of the range if its 3, otherwise it just the mean of the other days to get a relative average of what the weather could have been like that day. Nice little ternary operator there 
+                    middle_day = d.iloc[1] if len(d) >= 3 else d.mean(numeric_only=True)
+                    
+                    result = {}
+
+                    # Goes through each column and adds it to result
+                    for col in ['tavg', 'prcp', 'wspd', 'tmax', 'tmin']:
+                        if col in middle_day.index: # If the column exists, probably does since we checked to make sure the hwole thing wasnt empty
+                            value = middle_day[col]
+                            if pd.notna(value):
+                                result[col] = value # Sets dictionary key of column to the value in the df
+
+
+                    #Returns result to the other function
+
+                    result['altitude'] =  station_df.loc[station_id, 'elevation']
+
+                    return index, result, f"Success from station {station_id}"
+                    
+            except Exception as station_error:
+                continue
+        
+        return index, None, f"All stations failed"
+            
+    except Exception as e:
+        return index, None, f"Station method failed: {e}"
+
+async def process_weather_data_async():
+    """Main async function to process weather data"""
+    
+    row_indices = list(range(84884, len(df_clean), 1)) # I initially had to skip every 15th row but it was so fast i just changed it to 1
+    total_rows = len(row_indices)
+    
+    print(f"Processing every row: {total_rows} rows total")
+    
+    # Prepare row data
+    rows_to_process = [(idx, df_clean.iloc[idx]) for idx in row_indices]
+    
+    # Process in batches to avoid overwhelming the API
+    batch_size = 50
+    save_counter = 0
+    
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        
+        for i in range(0, len(rows_to_process), batch_size):
+            batch = rows_to_process[i:i + batch_size]
+            batch_start = i + 1
+            batch_end = min(i + batch_size, len(rows_to_process))
+            
+            print(f"\nProcessing batch {batch_start}-{batch_end} of {total_rows}")
+            
+            # Create tasks for the batch
+            loop = asyncio.get_event_loop()
+            tasks = [
+                loop.run_in_executor(executor, fetch_weather_for_row, row_data)
+                for row_data in batch
+            ]
+            
+            # Wait for batch to complete with progress bar
+            results = []
+            for task in tqdm.as_completed(tasks, desc=f"Batch {batch_start}-{batch_end}"):
+                result = await task
+                results.append(result)
+            
+            # Process results
+            for index, weather_data, message in results:
+                save_counter += 1
+                
+                if weather_data:
+                    for col, value in weather_data.items():
+                        df_clean.loc[index, col] = value
+                    print(f"Row {index}: {message}")
+                else:
+                    print(f"Row {index}: Failed - {message}")
+                
+                # Save every 250 processed rows (5 * 50 batch size)
+                if save_counter % 500 == 0:
+                    save_num = save_counter // 250
+                    filename = f"fire_data_{save_num}.csv"
+                    filepath = os.path.join(save_directory, filename)
+                    df_clean.to_csv(filepath, index=False)
+                    print(f"\n💾 Saved backup to {filepath} after {save_counter} iterations\n")
+            
+            # Rate limiting between batches
+            await asyncio.sleep(1)
+    
+    # Save final CSV
+    final_save_num = (save_counter // 250) + 1
+    final_filename = f"fire_data_{final_save_num}_final.csv"
+    final_filepath = os.path.join(save_directory, final_filename)
+    df_clean.to_csv(final_filepath, index=False)
+    print(f"\n✅ Final data saved to {final_filepath}")
+    print(f"Total rows processed: {save_counter}")
+
+# Run the async function in Jupyter
+await process_weather_data_async()
+
+import xgboost as xg
+from catboost import CatBoostRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+
+from sklearn.cluster import KMeans
+import plotly.graph_objects as go
+
+# 2. Choose the number of clusters (k)
+k = 50
+
+
+LAT = df_clean['lat']
+LON = df_clean['lon']
+
+set = pd.DataFrame({'Lat': LAT, 'Lon': LON})
+
+# 3. Initialize and fit the KMeans model
+kmeans = KMeans(n_clusters=k, random_state=0, n_init='auto')
+kmeans.fit(set)
+
+# 4. Get cluster assignments and centroids
+labels = kmeans.labels_
+
+print(kmeans.labels_)
+
+centroids = kmeans.cluster_centers_
+
+# 5. Visualize the results
+fig = px.scatter(x = set['Lat'], y = set['Lon'], color=labels)
+fig.add_trace(go.Scatter(x = centroids[:, 0],  y = centroids[:, 1], mode='markers', marker=dict(size=10, color='black', symbol='x'), name='Centroids'))
+fig.show()
+
+df_clean = df_clean.assign(CLUSTER = kmeans.labels_)
+
+# The dates are read in as text, so turn them into real dates first
+DATES = pd.to_datetime(df_clean['DISCOVERYDATETIME'], errors='coerce')
+D = DATES.dt.day_of_year
+M = DATES.dt.month
+Y = DATES.dt.year
+
+# Mapping Causes:
+# Natural = 0
+# Unknown = 1
+# Equipment Use = 2
+# Arson = 3
+# Debris Burning = 4
+# Other Human = 5
+# Campfire = 6
+# Other = 7
+# Firearms = 8
+
+def mapCause(cause: str) -> int:
+    match cause:
+        case 'Natural':
+            return 0
+        case 'Unknown':
+            return 1
+        case 'Equipment Use':
+            return 2
+        case 'Arson':
+            return 3
+        case 'Debris Burning':
+            return 4
+        case 'Other Human':
+            return 5
+        case 'Campfire':
+            return 6
+        case 'Other':
+            return 7
+        case 'Firearms':
+            return 8
+        case _:
+            return -1
+
+
+CAUSE = df_clean['STATCAUSE'].map(mapCause)
+CLUSTER = df_clean['CLUSTER']
+
+
+
+MODEL_DF = pd.DataFrame({"Day": D, "Month": M, "Year": Y, "Cause": CAUSE, "Lat": LAT, "Lon": LON, "Cluster": CLUSTER})
+EXPECTED = np.log1p(df_clean['TOTALACRES'])
+
+
+train_X, test_X, train_Y, test_Y = train_test_split(MODEL_DF, EXPECTED,
+                      test_size = 0.3, random_state = 42)
+
+
+model = CatBoostRegressor( iterations=1000,
+        learning_rate=0.05,
+        depth=6,
+        loss_function='RMSE',
+        random_seed=42)
+
+model.fit(train_X, train_Y)
+
+
+y_pred = model.predict(test_X)
+
+
+
+mse = mean_squared_error(test_Y, y_pred)
+r2 = r2_score(test_Y, y_pred)
+print("MSE:", mse)
+print("R2:", r2)
+
+model.get_feature_importance()
+
+px.scatter(x=test_Y, y=y_pred)

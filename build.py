@@ -141,7 +141,8 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
     links = [f'<a href="{home(prefix, "#projects")}">Projects</a>',
              f'<a href="{home(prefix, "#about")}">About</a>']
     if resume:
-        links.append(f'<a href="{prefix}{esc(resume)}" target="_blank" rel="noopener">Resume{NEW_TAB}</a>')
+        resume = "resume" if CLEAN else "resume.html"
+        links.append(f'<a href="{prefix}{esc(resume)}">Resume</a>')
     seo = ""
     if SITE_URL and CLEAN and path is not None:  # public pages only; the editor copy stays local
         url = absolute(path)
@@ -168,7 +169,22 @@ def page(*, title, description, body, prefix, editor, resume, needs_model=False,
 <link rel="icon" href="{prefix}assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{prefix}assets/icon-180.png">
 <link rel="stylesheet" href="{prefix}assets/style.css">{seo}{head_extra}
-</head>
+<style>
+.gallery.wide video,.hero-media img {{max-height:72vh;object-fit:contain}}
+.gallery.wide img {{margin:auto}}
+.gallery.wide video {{background:#111;aspect-ratio:auto}}
+.thumb img[src^="field-media/"] {{object-fit:contain}}
+.thumb:has(img[src^="field-media/"]) {{background:white}}
+.thumb:has(img[src$="EMG_Cover.webp"]) {{background:#090909}}
+.reader {{height:74vh;overflow:auto;border-radius:14px;background:#45474b;padding:10px;resize:vertical}}
+.reader img {{margin:0 auto 10px;box-shadow:0 2px 6px #0005}}
+#zoom:checked ~ .reader img {{width:1200px;max-width:none}}
+.reader-tools {{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}}
+.reader-tools a {{color:var(--tint-text);text-decoration:underline}}
+.notebook-link {{display:inline-flex;padding:12px 20px;border-radius:24px;color:white;background:#075c83;font-weight:600;text-decoration:none;margin:0 0 20px}}
+.notebook-code {{overflow:auto;max-height:52vh;background:#102332;color:#eff8ff;padding:18px;border-radius:14px;font:14px/1.55 monospace}}
+summary {{cursor:pointer;color:var(--tint-text);font-weight:600;padding:12px 0}}
+</style></head>
 <body>
 <div class="scenery" aria-hidden="true"><div class="sky"></div><div class="far"></div><div class="peaks"></div><div class="near"></div></div>
 <a class="skip" href="#main">Skip to content</a>
@@ -225,7 +241,7 @@ def build_index(c, by_slug, editor):
         paras += ph(a["todo"], "To write")
     rows = []
     if c.get("resume"):
-        rows.append(("Resume", esc(c["resume"])))
+        rows.append(("Resume", "resume" if CLEAN else "resume.html"))
     rows += [(l["label"], esc(l["url"])) for l in c.get("links") or []]
     if rows:
         paras += '<ul class="links" role="list">' + "".join(
@@ -281,6 +297,14 @@ def build_project(c, p, nxt, editor):
         testing = ph(p.get("testingHint"), "To write")
     testing_sec = f'<section><h2>Testing &amp; iteration</h2>{testing}</section>' if testing else ""
 
+    notebook = ""
+    if p.get("notebook"):
+        code = (ROOT / "field-media/notebook.txt").read_text(encoding="utf-8")
+        notebook = f'<a class="notebook-link" target="_blank" rel="noopener" href="{esc(p["notebook"])}">Open notebook in Google Colab ↗{NEW_TAB}</a>'
+        testing_sec = f"""<section><h2>Model and evaluation</h2><p>{esc(p['methods'])}</p>
+<details><summary>View notebook code</summary><pre class="notebook-code" tabindex="0"><code>{esc(code)}</code></pre></details></section>
+<section><h2>Dataset limitations and outliers</h2><p>{esc(p['testing'])}</p><p>{esc(p['limitations'])}</p></section>"""
+
     figs = ""
     for g in p.get("gallery") or []:
         cap = f'<figcaption>{esc(g["caption"])}</figcaption>' if g.get("caption") else ""
@@ -296,8 +320,9 @@ def build_project(c, p, nxt, editor):
   <a class="back" href="{home(pre, "#projects")}">{CHEVRON_LEFT}All projects</a>
   <h1>{esc(p["title"])}</h1>
   <p class="goal">{esc(p["goal"])}</p>
+  {notebook}
   {hero}
-  <section><h2>What I built</h2><p>{esc(p["built"])}</p></section>
+  <section><h2>{"My role" if p["slug"] in ("fire-drone", "gimbal") else "What I built"}</h2><p>{esc(p["built"])}</p></section>
   {testing_sec}
   {gallery}
   <a class="next" href="{project_link(nxt["slug"], from_root=False)}"><span class="next-text"><span class="next-label">Next project</span>
@@ -354,9 +379,23 @@ def main():
                 (out / "sitemap.xml").write_text(sitemap(order), encoding="utf-8")
                 robots += f"\nSitemap: {SITE_URL}/sitemap.xml\n"
             (out / "robots.txt").write_text(robots, encoding="utf-8")
+        shutil.copytree(ROOT / "field-media", out / "field-media")
         if c.get("resume"):
-            (out / c["resume"]).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(ROOT / c["resume"], out / c["resume"])
+            pdf = esc(c["resume"])
+            pages = sorted((ROOT / "field-media").glob("page-*.jpg"))
+            images = "".join(f'<img src="field-media/{p.name}" alt="Résumé page {i} of {len(pages)}" loading="lazy">' for i,p in enumerate(pages,1))
+            body = f"""
+<article class="wrap project">
+<h1>Résumé</h1>
+<div class="reader-tools"><span>{len(pages)} pages</span>
+<a href="{pdf}" target="_blank" rel="noopener">Open PDF {NEW_TAB}</a>
+<a href="{pdf}" download>Download PDF</a></div>
+<input id="zoom" type="checkbox"> <label for="zoom">Zoom in</label>
+<div class="reader" tabindex="0" role="region" aria-label="Scrollable résumé">{images}</div>
+</article>"""
+            (out / "resume.html").write_text(page(title="Résumé — Geoffrey Friberg",
+                description="Geoffrey Friberg’s projects, experience and education.",
+                body=body, prefix="", editor=editor, resume=pdf, path="resume", noindex=True), encoding="utf-8")
     print("Built out/editor and out/public")
 
 

@@ -2,8 +2,8 @@
   "name": "Geoffrey Friberg",
   "tagline": "Engineering Portfolio",
   "siteUrl": "https://geoffreyfriberg.com",
-  "intro": "I build electronics, software, and tools that help people.",
-  "resume": null,
+  "intro": "I build cool electronics to help people.",
+  "resume": "field-media/Geoffrey-Friberg.pdf",
   "links": [
     {
       "label": "YouTube",
@@ -24,7 +24,7 @@
     "photoHint": "Optional: a photo of you at a workbench or with a project. No school logos or location details.",
     "paragraphs": [
       "I like projects where hardware and software meet: soldering circuits, designing enclosures in Onshape, writing firmware for microcontrollers, and building apps in SwiftUI.",
-      "I've built a Wi-Fi-controlled car in UCLA's Microcontrollers program, worked on a team drone project in my engineering club, and taught myself the calculus I needed to tune a PID-stabilized gimbal."
+      "I've built a Wi-Fi-controlled car in UCLA's Microcontrollers program, helped assemble our engineering club’s five-foot UAV, and taught myself calculus to write gimbal stabilization software."
     ],
     "todo": "Add a sentence or two in your own words: what you want to work on next, or what got you into building things."
   },
@@ -51,20 +51,50 @@
     {
       "slug": "emg-wearable",
       "title": "EMG Wearable",
-      "blurb": "A muscle-sensing wearable with an ESP32 and an enclosure I designed in Onshape.",
-      "goal": "Build a wearable that senses muscle activity and sends it to an ESP32.",
-      "built": "I built a muscle-sensing (EMG) wearable. I soldered the electronics, designed the enclosure in Onshape, and wrote the ESP32 interface in C++.",
-      "testing": null,
+      "blurb": "A wearable that shows muscle activity and movement as I exercise and flags changes in my form.",
+      "goal": "I wanted to catch the moment I started rushing a rep or using a muscle I didn’t expect to engage.",
+      "built": "I designed the enclosure in Onshape, soldered the wiring and power switches, and programmed a LILYGO ESP32 in C++ using PlatformIO. I built the display with LVGL so I could see the electrical activity in my muscles and track movement during each rep.",
+      "testing": "I used the wearable during workouts to spot fast reps and unexpected muscle activation. Seeing that feedback as I lifted helped me adjust my form between reps.",
       "testingHint": "How you tested the sensor and enclosure: what went wrong first, what you changed, and what the signal looked like after.",
-      "thumb": "assets/projects/emg-wearable/wearable.webp",
+      "thumb": "field-media/EMG_Cover.webp",
       "thumbHint": "The finished wearable, ideally on an arm.",
       "hero": {
-        "src": "assets/projects/emg-wearable/wearable.webp",
-        "alt": "The open white case with a 1100 mAh battery inside and a green light glowing from the circuit board under it",
-        "size": [1920, 1200]
+        "src": "field-media/EMG_Cover.webp",
+        "alt": "EMG sensor and leads connected to the wearable’s built-in display"
       },
       "heroHint": "A large photo of the wearable, a short demo clip of it reading a muscle flex, or the Onshape enclosure as a 3D model (.glb).",
       "gallery": [
+        {
+          "src": "field-media/emg-demo.mp4",
+          "alt": "Full demonstration of the EMG wearable",
+          "caption": "Full demo · 1 min 9 sec",
+          "poster": "field-media/emg-demo-still.webp"
+        },
+        {
+          "src": "field-media/IMG_1105.webp",
+          "alt": "EMG signal plotted on the ESP32 display",
+          "caption": "The EMG trace shows bursts of muscle activity."
+        },
+        {
+          "src": "field-media/IMG_1106.webp",
+          "alt": "Three colored traces on the accelerometer display",
+          "caption": "Movement along the X, Y and Z axes."
+        },
+        {
+          "src": "field-media/early_prototype.mp4",
+          "alt": "Early sensor prototype wired to an arm",
+          "caption": "Testing the sensor before enclosing the electronics.",
+          "poster": "field-media/early_prototype-still.webp"
+        },
+        {
+          "src": "assets/projects/emg-wearable/wearable.webp",
+          "alt": "The open white case with a 1100 mAh battery inside and a green light glowing from the circuit board under it",
+          "size": [
+            1920,
+            1200
+          ],
+          "caption": "Inside the enclosure, with the battery and circuit board in place."
+        },
         {
           "src": "assets/projects/emg-wearable/case.glb",
           "alt": "3D model of the two-part case: the body and its lid",
@@ -73,12 +103,7 @@
           "orbit": "65deg 52deg 88%"
         }
       ],
-      "galleryHints": [
-        "Soldered board, close up",
-        "Plot of the EMG signal during a flex",
-        "Wiring diagram or schematic",
-        "The wearable on an arm"
-      ],
+      "galleryHints": [],
       "galleryLayout": "wide"
     },
     {
@@ -89,7 +114,7 @@
       "built": "In UCLA's Microcontrollers program, I built a Wi-Fi-controlled RC car and designed its enclosure.",
       "testing": null,
       "testingHint": "What you tested (range, steering, fit of the enclosure), what failed, and what you changed.",
-      "thumb": "assets/projects/rc-car/car.webp",
+      "thumb": "field-media/rc-car.png",
       "thumbHint": "The finished car.",
       "hero": {
         "src": "assets/projects/rc-car/car.webp",
@@ -99,10 +124,10 @@
       "heroHint": "A photo of the car, a short clip of it driving, or the enclosure as a 3D model (.glb).",
       "gallery": [
         {
-          "src": "assets/projects/rc-car/driving.mp4",
-          "alt": "Short clip of the RC car on the floor",
-          "caption": "The car on the floor.",
-          "poster": "assets/projects/rc-car/driving.webp"
+          "src": "field-media/drive-full.mp4",
+          "alt": "Full video of the Wi-Fi-controlled car driving across the classroom floor",
+          "caption": "Full driving test · 8 seconds",
+          "poster": "field-media/drive-full.webp"
         }
       ],
       "galleryHints": [
@@ -114,49 +139,77 @@
     },
     {
       "slug": "gimbal",
-      "title": "Gimbal",
-      "blurb": "A gimbal stabilized with PID control.",
-      "goal": "Keep a gimbal level while its base moves.",
-      "built": "I used PID control to stabilize a gimbal, applying calculus I learned on my own outside class.",
+      "title": "Gimbal Software & Assembly",
+      "blurb": "I assembled the gimbal and wrote the PID software that keeps the camera level.",
+      "goal": "I put the gimbal together and wrote the software to keep the camera level as the mount tilts.",
+      "built": "I taught myself the calculus behind PID control to tune the camera’s response. My code adjusts the motors based on how far the camera is from level, how long the error has persisted, and how quickly it changes.",
       "testing": null,
       "testingHint": "How you tuned the P, I and D terms, and what the gimbal did before and after tuning.",
-      "thumb": null,
+      "thumb": "field-media/gimbal.webp",
       "thumbHint": "The gimbal.",
-      "hero": null,
+      "hero": {
+        "src": "field-media/gimbal.webp",
+        "alt": "Rendering of the blue camera gimbal and its mounting plate",
+        "caption": "The camera mount I assembled and programmed."
+      },
       "heroHint": "A short clip of the gimbal holding level while the base tilts, or a 3D model (.glb).",
-      "gallery": [],
-      "galleryHints": [
-        "Plot of angle error over time",
-        "Wiring or schematic",
-        "Build photo"
-      ]
+      "gallery": [
+        {
+          "src": "field-media/gimbal.mp4",
+          "alt": "Hand tilting the assembled blue gimbal",
+          "caption": "Testing the gimbal by moving the mounting plate by hand.",
+          "poster": "field-media/gimbal-still.webp"
+        }
+      ],
+      "galleryHints": [],
+      "galleryLayout": "wide"
     },
     {
       "slug": "fire-drone",
-      "title": "Engineering Club Fire-Response Drone",
-      "blurb": "A team drone project. I tested takeoff in ArduPilot simulation.",
-      "goal": "Help my engineering club build a drone designed for fire response.",
-      "built": "This was a team project. My work included testing takeoff in ArduPilot's simulator.",
-      "testing": "During simulated takeoffs, the quadcopter flipped. I traced the flip to a setting meant for an octocopter, which didn't match the simulated quad's frame. All of the testing described here was done in simulation.",
+      "title": "5-Foot UAV Software Design",
+      "blurb": "Ethan designed the UAV. I helped assemble it and am developing its flight and computer vision software.",
+      "goal": "Ethan designed our engineering club’s five-foot UAV. I helped put it together and am working on the software.",
+      "built": "I’m working on two parts of the project. I use ArduPilot to test flight settings in simulation, and I’m developing computer vision software to locate people in thermal and visible-light images.",
+      "testing": "On takeoff, the simulated quadcopter flipped. I traced the problem to a frame setting for an octocopter. The simulator was trying to control eight motors on a four-motor model.",
       "testingHint": "Optional: what the team changed after the flip was fixed.",
-      "thumb": null,
+      "thumb": "field-media/uav.png",
       "thumbHint": "The drone, or the team with it (only with everyone's permission).",
-      "hero": null,
+      "hero": {
+        "src": "field-media/uav.png",
+        "alt": "CAD rendering of the four-rotor UAV with landing skids",
+        "caption": "UAV design by Ethan. My role is software development and assembly."
+      },
       "heroHint": "A photo of the drone, a screen recording of the simulated takeoff, or a 3D model (.glb).",
-      "gallery": [],
-      "galleryHints": [
-        "Screenshot of the ArduPilot simulation",
-        "The frame setting before and after",
-        "Build photo"
-      ]
+      "gallery": [
+        {
+          "src": "field-media/YOLO_Drone.webp",
+          "alt": "Detection boxes over a thermal camera feed",
+          "caption": "Testing person detection on thermal images with YOLO."
+        },
+        {
+          "src": "field-media/image-009.webp",
+          "alt": "Assembled UAV on its landing skids beside the controller",
+          "caption": "The assembled aircraft and controller."
+        },
+        {
+          "src": "field-media/image-007.webp",
+          "alt": "UAV on a display table with a laptop and club poster",
+          "caption": "Our engineering club’s project on display."
+        }
+      ],
+      "galleryHints": [],
+      "galleryLayout": "wide"
     },
     {
       "slug": "wildfire",
       "title": "Wildfire Size Prediction",
-      "blurb": "A machine-learning model that predicts a fire's size range.",
-      "goal": "Predict how large a wildfire is likely to get from the conditions when it starts.",
-      "built": "I trained a machine-learning model to predict fire size ranges from location, weather, and ignition data.",
-      "testing": null,
+      "blurb": "I used Python to estimate burned acreage and explore why the largest wildfires are so hard to predict.",
+      "goal": "How much can a fire’s location, discovery date, and reported cause tell us about how many acres it will burn?",
+      "built": "I cleaned U.S. Forest Service records in Python with pandas and NumPy, grouped locations into 50 regions with scikit-learn’s KMeans, and mapped the fires with Plotly. I also collected weather observations from Meteostat using asyncio and concurrent.futures, tracking progress with tqdm. The final model uses date, cause, coordinates, and region.",
+      "notebook": "https://colab.research.google.com/github/sudo-geoffrey/Wildfire-Size-Prediction/blob/main/FireDataVisualization.ipynb",
+      "methods": "I explored XGBoost (XGBRegressor) during development. The linked notebook trains CatBoostRegressor on log-transformed acreage. I held out 30% of the records for testing and used scikit-learn to calculate mean squared error and R².",
+      "testing": "I kept fires from 1990 through 2025 larger than half an acre and dropped records missing key fields. That leaves out the smallest fires and may underrepresent places with incomplete reporting. A random split also leaves open how well the model would perform in a future fire season.",
+      "limitations": "Most fires were small. A few burned so many acres that they pulled the average upward. Taking the logarithm of acreage reduced those outliers’ influence during training, but a modest error on that scale can still mean thousands of acres for a large fire. The model explained about 15% of the variation in log acreage on the test set (R² ≈ 0.15). I’d use it to explore patterns, not to forecast an individual fire.",
       "testingHint": "How you split and evaluated the data, which features mattered, and what you changed between versions. Only real results.",
       "thumb": "assets/projects/wildfire/thumb.webp",
       "thumbHint": "A plot from the project, like a confusion matrix or feature importance.",
@@ -229,9 +282,9 @@
     {
       "slug": "brew",
       "title": "Brew",
-      "blurb": "A SwiftUI app where teens capture a feeling, then come back and reflect on it.",
+      "blurb": "I built this SwiftUI reflection app entirely myself, with minimal AI assistance.",
       "goal": "Give teens a way to hold onto a feeling and reflect on it later.",
-      "built": "I built a SwiftUI app where teens capture a feeling through media, then revisit it and reflect on it in words. I submitted it to the Congressional App Challenge.",
+      "built": "I built Brew entirely myself in SwiftUI, with minimal AI assistance. Teens can capture a feeling through photos, music, and places, then revisit it and put the experience into words. I submitted it to the Congressional App Challenge.",
       "testing": null,
       "testingHint": "Who tried it, what they said, and what you changed.",
       "thumb": "assets/projects/brew/thumb.webp",
@@ -280,9 +333,9 @@
     {
       "slug": "unprompted",
       "title": "Unprompted",
-      "blurb": "An app that gives people a moment to think before reaching for AI.",
+      "blurb": "I built Unprompted with AI, then reviewed and refined the code myself. It encourages a pause before prompting.",
       "goal": "Give people a moment to think before they reach for AI.",
-      "built": "I built an app that gives people a moment to think before they reach for AI.",
+      "built": "I built Unprompted with AI, then personally reviewed and refined the code. The app asks people to think through what they need before sending a prompt.",
       "testing": "I beta-tested the app.",
       "testingHint": "What beta testers told you and what you changed because of it.",
       "thumb": "assets/projects/unprompted/thumb.webp",
